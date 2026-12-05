@@ -84,9 +84,23 @@ summary{cursor:pointer;font-weight:600}
       <h2 id="summary"></h2>
       <div class="btns">
         <button type="button" id="dlTxt">Unduh .txt</button>
+        <button type="button" id="dlMd">Unduh .md</button>
         <button type="button" id="dlJson">Unduh .json</button>
       </div>
     </div>
+    <div class="btns" style="margin-bottom:10px">
+      <select id="fmt" aria-label="Format" style="width:auto"><option value="md">.md</option><option value="txt">.txt</option><option value="json">.json</option></select>
+      <button type="button" id="cpAll">Salin semua</button>
+      <button type="button" id="cpParts">Salin per bagian</button>
+      <button type="button" id="shAll" hidden>Bagikan file</button>
+      <button type="button" id="shText">Tampilkan teks</button>
+    </div>
+    <div id="parts" hidden style="margin-bottom:10px">
+      <p class="note" id="partsNote" style="margin:0 0 8px"></p>
+      <div class="btns" id="partsBtns"></div>
+    </div>
+    <textarea id="raw" hidden readonly aria-label="Teks hasil" style="width:100%;min-height:220px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:.85rem/1.5 ui-monospace,Menlo,Consolas,monospace;margin-bottom:10px"></textarea>
+    <p class="note" style="margin:0 0 6px">Kalau tombol unduh tidak bekerja (misalnya di editor HTML di HP), pakai Salin semua, Bagikan file, atau Tampilkan teks.</p>
     <div id="list"></div>
   </div>
 </main>
@@ -146,16 +160,30 @@ summary{cursor:pointer;font-weight:600}
   }
 
   async function getText(u){
+    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
     var r=await fetch(wrap(u));
     if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e}
     return r.text();
+  }
+
+  function jsonp(url){
+    return new Promise(function(res,rej){
+      var cb='_bl'+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement('script');
+      function done(){clearTimeout(t);delete window[cb];sc.remove()}
+      var t=setTimeout(function(){done();rej(new Error('waktu habis'))},25000);
+      window[cb]=function(d){done();res(d)};
+      sc.onerror=function(){done();rej(new Error('Failed to load feed'))};
+      sc.src=url+'&alt=json-in-script&callback='+cb;
+      document.head.appendChild(sc);
+    });
   }
 
   /* --- Metode 1: feed Blogger --- */
   async function viaBlogger(origin,max){
     var start=1,out=[];
     while(!stopped&&out.length<max){
-      var d=JSON.parse(await getText(origin+'/feeds/posts/default?alt=json&max-results=150&start-index='+start));
+      var fu=origin+'/feeds/posts/default?max-results=150&start-index='+start,d;
+      try{d=JSON.parse(await getText(fu+'&alt=json'))}catch(e){d=await jsonp(fu)}
       var es=(d.feed&&d.feed.entry)||[];
       if(!es.length)break;
       var total=parseInt(d.feed.openSearch$totalResults&&d.feed.openSearch$totalResults.$t,10)||0;
@@ -237,6 +265,7 @@ summary{cursor:pointer;font-weight:600}
     if(!/^https?:\/\//i.test(site)){status('Alamat situs harus diawali http:// atau https://',true);return}
     var origin;
     try{origin=new URL(site).origin}catch(e){status('Alamat situs tidak valid.',true);return}
+    if(location.protocol==='https:'&&origin.indexOf('http://')===0)origin='https://'+origin.slice(7);
     running=true;stopped=false;items=[];
     $('go').disabled=true;$('stop').disabled=false;$('resPanel').hidden=true;progress(0);
     var m=$('method').value,order=m==='auto'?['blogger','wp','sitemap']:[m],used='',errs=[];
@@ -286,12 +315,81 @@ summary{cursor:pointer;font-weight:600}
 
   $('go').onclick=run;
   $('stop').onclick=function(){stopped=true;status('Menghentikan...')};
-  $('dlTxt').onclick=function(){
-    save(host()+'-artikel.txt','text/plain',items.map(function(a){
-      return a.title+'\n'+a.url+(a.date?'\n'+a.date:'')+'\n\n'+a.text;
-    }).join('\n\n==========\n\n'));
+  var PART=200000;
+  var SEP={md:'\n\n---\n\n',txt:'\n\n==========\n\n'};
+  function fmtItem(f,a){
+    if(f==='md'){
+      var t='# '+(a.title||'(tanpa judul)').replace(/\s+/g,' ')+'\n\n',m=[];
+      if(a.date)m.push('Tanggal: '+a.date);
+      if(a.url)m.push('Sumber: '+a.url);
+      if(m.length)t+=m.join('  \n')+'\n\n';
+      return t+a.text;
+    }
+    return a.title+'\n'+a.url+(a.date?'\n'+a.date:'')+'\n\n'+a.text;
+  }
+  function joinItems(f,list){return f==='json'?JSON.stringify(list,null,2):list.map(function(a){return fmtItem(f,a)}).join(SEP[f])}
+  function build(f){
+    var h=host(),meta={md:['.md','text/markdown'],txt:['.txt','text/plain'],json:['.json','application/json']}[f];
+    return{name:h+'-artikel'+meta[0],type:meta[1],data:joinItems(f,items)};
+  }
+  function splitParts(f){
+    var out=[],cur=[],len=0;
+    items.forEach(function(a){
+      var l=(f==='json'?JSON.stringify(a):fmtItem(f,a)).length+10;
+      if(cur.length&&len+l>PART){out.push(cur);cur=[];len=0}
+      cur.push(a);len+=l;
+    });
+    if(cur.length)out.push(cur);
+    return out.map(function(g){return joinItems(f,g)});
+  }
+  [['dlTxt','txt'],['dlMd','md'],['dlJson','json']].forEach(function(x){
+    $(x[0]).onclick=function(){var b=build(x[1]);save(b.name,b.type,b.data)};
+  });
+
+  var raw=$('raw');
+  function showRaw(t){raw.hidden=false;raw.value=t;raw.scrollTop=0;raw.select()}
+  $('shText').onclick=function(){showRaw(build($('fmt').value).data)};
+  function copyText(t,ok,fail){
+    function fb(){
+      showRaw(t);
+      var d=false;try{d=document.execCommand('copy')}catch(e){}
+      d?ok():fail();
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+  }
+  function showParts(why){
+    var ps=splitParts($('fmt').value),box=$('partsBtns');
+    box.textContent='';
+    $('partsNote').textContent=why+' Salin satu per satu, lalu tempel berurutan di aplikasi catatan. Kalau salah satu gagal, teksnya muncul di kotak: tekan lama dan salin manual.';
+    ps.forEach(function(t,k){
+      var b=document.createElement('button');
+      b.type='button';
+      var label='Bagian '+(k+1)+' dari '+ps.length+' ('+Math.round(t.length/1000)+' rb karakter)';
+      b.textContent=label;
+      b.onclick=function(){
+        copyText(t,function(){b.textContent='✓ '+label},function(){b.textContent='Salin manual: '+label});
+      };
+      box.appendChild(b);
+    });
+    $('parts').hidden=false;
+  }
+  $('cpParts').onclick=function(){showParts('Hasil dibagi supaya muat di clipboard.')};
+  $('fmt').onchange=function(){$('parts').hidden=true};
+  $('cpAll').onclick=function(){
+    var b=$('cpAll'),t=build($('fmt').value).data;
+    if(t.length>300000){showParts('Hasil terlalu besar untuk sekali salin (batas clipboard Android).');return}
+    copyText(t,function(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin semua'},1800)},
+      function(){b.textContent='Salin manual dari kotak';setTimeout(function(){b.textContent='Salin semua'},3000)});
   };
-  $('dlJson').onclick=function(){save(host()+'-artikel.json','application/json',JSON.stringify(items,null,2))};
+  try{
+    if(navigator.canShare&&typeof File==='function'&&navigator.canShare({files:[new File(['a'],'a.txt',{type:'text/plain'})]}))$('shAll').hidden=false;
+  }catch(e){}
+  $('shAll').onclick=function(){
+    var b=build($('fmt').value);
+    navigator.share({files:[new File([b.data],b.name,{type:b.type})]}).catch(function(e){
+      if(e&&e.name!=='AbortError')showRaw(b.data);
+    });
+  };
 })();
 </script>
 </body>
