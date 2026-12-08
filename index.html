@@ -128,7 +128,7 @@ footer{margin-top:28px;color:var(--muted);font-size:.85rem}
       <audio id="tplayer" controls></audio>
       <div class="row"><button id="tsave">Unduh MP3</button></div>
     </div>
-    <p class="note">Suara dibacakan langsung oleh browser dan perangkat Anda, jadi daftar suara berbeda di tiap perangkat. Untuk menyimpan MP3, browser merekam suara dari tab ini secara real-time, jadi hanya jalan di Chrome atau Edge di komputer. Saat diminta, pilih tab ini dan centang “Bagikan audio tab”. Durasi rekaman sama dengan lama teks dibacakan.</p>
+    <p class="note">Suara dibacakan langsung oleh browser dan perangkat Anda, jadi daftar suara berbeda di tiap perangkat. Untuk menyimpan MP3, browser merekam suara komputer secara real-time, jadi hanya jalan di Chrome atau Edge di komputer. Saat diminta, pilih “Seluruh layar” dan centang “Bagikan audio sistem”. Semua suara komputer ikut terekam, jadi matikan notifikasi dan suara lain dulu. Durasi rekaman sama dengan lama teks dibacakan.</p>
   </div>
   <footer id="foot">Video besar (di atas ±500 MB) bisa gagal karena batas memori browser. Coba potong videonya dulu jika itu terjadi.</footer>
 </main>
@@ -332,17 +332,17 @@ footer{margin-top:28px;color:var(--muted);font-size:.85rem}
       if(!$('ttext').value.trim()){tstatus('Tulis teks dulu, lalu klik Rekam jadi MP3.');return}
       if(typeof lamejs==='undefined'){tstatus('Pustaka encoder gagal dimuat. Muat ulang halaman.');return}
       var stream;
-      try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'})}
+      try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,systemAudio:'include'})}
       catch(e){tstatus('Perekaman dibatalkan, atau tidak diizinkan di halaman ini. Coba buka halaman ini di tab sendiri.');return}
       var at=stream.getAudioTracks();
-      if(!at.length){stream.getTracks().forEach(function(t){t.stop()});tstatus('Audio tab tidak ikut dibagikan. Ulangi, pilih tab ini, lalu centang Bagikan audio tab.');return}
+      if(!at.length){stream.getTracks().forEach(function(t){t.stop()});tstatus('Audio sistem tidak ikut dibagikan. Ulangi, pilih Seluruh layar, lalu centang Bagikan audio sistem.');return}
       var rec=new MediaRecorder(new MediaStream(at)),chunks=[];
       rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
       var stopped=new Promise(function(r){rec.onstop=r});
       $('trec').disabled=true;$('tresult').classList.add('hide');
       rec.start();
       $('tplay').click();
-      tstatus('Merekam… jangan tutup atau pindah tab sampai selesai.');
+      tstatus('Merekam… matikan suara lain di komputer sampai selesai, lalu tunggu.');
       await new Promise(function(r){
         var started=false,idle=0,waited=0;
         var iv=setInterval(function(){
@@ -376,7 +376,7 @@ footer{margin-top:28px;color:var(--muted);font-size:.85rem}
         $('tplayer').src=turl;$('tresult').classList.remove('hide');
         tstatus('Selesai. Ukuran MP3: '+fmtSize(tblob.size)+'.');
       }catch(e){
-        tstatus('Rekaman kosong atau gagal diproses. Pastikan audio tab ikut dibagikan dan suara tidak dimatikan, lalu coba lagi.');
+        tstatus('Rekaman kosong atau gagal diproses. Pastikan Anda memilih Seluruh layar dan mencentang Bagikan audio sistem, volume komputer tidak dimatikan, lalu coba lagi.');
         console.error(e);
       }finally{$('trec').disabled=false}
     });
