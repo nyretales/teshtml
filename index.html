@@ -2,394 +2,396 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<title>Alat Audio: Video ke MP3 dan Teks ke Suara</title>
+<meta name="claude:search" content="Alat audio yang berjalan sepenuhnya di browser: konverter video ke MP3, dan pembaca teks dengan suara (text to speech) dengan pilihan suara, kecepatan, dan nada, serta rekam hasil bacaan jadi MP3 di Chrome atau Edge komputer. Pilih atau seret file video (MP4, MOV, WebM, MKV), pilih bitrate, lalu unduh audio MP3. Tampilan bersih dengan gambar gelombang suara. Mirip alat video to mp3 converter online, tanpa unggah ke server.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pengambil Semua Artikel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1b18;--mute:#6a655c;--line:#dcd7cc;--accent:#8a3b12;--accent-ink:#fff;--bar:#e8e2d4;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120f;--panel:#1d1a16;--ink:#ece7dd;--mute:#a39c8e;--line:#332f28;--accent:#e08a5a;--accent-ink:#1a0e06;--bar:#2b2620}}
-:root[data-theme="dark"]{--bg:#14120f;--panel:#1d1a16;--ink:#ece7dd;--mute:#a39c8e;--line:#332f28;--accent:#e08a5a;--accent-ink:#1a0e06;--bar:#2b2620}
+:root{--bg:#eef2f4;--surface:#fff;--ink:#14232b;--muted:#5b6b73;--line:#cdd8dd;--accent:#0f7b8a;--accent-ink:#fff;--wave:#0f7b8a;--err:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a20;--surface:#15262e;--ink:#e6eff2;--muted:#8fa4ad;--line:#27414c;--accent:#3cc1d3;--accent-ink:#06242a;--wave:#3cc1d3;--err:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a20;--surface:#15262e;--ink:#e6eff2;--muted:#8fa4ad;--line:#27414c;--accent:#3cc1d3;--accent-ink:#06242a;--wave:#3cc1d3;--err:#ff8a80;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
-h1{font:700 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 4px}
-h2{font-size:1rem;margin:0}
-.sub{color:var(--mute);margin:0 0 20px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
-input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
-input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px}
-button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(2rem,8vw,3rem);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 24px;max-width:46ch}
+#drop{display:block;border:2px dashed var(--line);border-radius:14px;background:var(--surface);padding:34px 18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+#drop:hover,#drop.over,#drop:focus-within{border-color:var(--accent)}
+#drop strong{display:block;font-size:1.15rem}
+#drop span{color:var(--muted);font-size:.92rem}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#wave{display:block;width:100%;height:96px;margin-top:18px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.card{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.name{font-weight:600;word-break:break-all}
+.meta{color:var(--muted);font-size:.9rem}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--muted)}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 20px;min-height:44px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
-.field{margin-bottom:12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:520px){.two{grid-template-columns:1fr}}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-.note{color:var(--mute);font-size:.85rem;margin:8px 0 0}
-#status{margin:12px 0 0;color:var(--mute);font-size:.9rem}
-#status.err{color:#b3261e}
-@media (prefers-color-scheme:dark){#status.err{color:#ff8a80}}
-.prog{height:6px;background:var(--bar);border-radius:3px;overflow:hidden;margin-top:10px}
-.prog>div{height:100%;width:0;background:var(--accent);transition:width .2s}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-details{border-top:1px solid var(--line);padding:8px 0}
-summary{cursor:pointer;font-weight:600}
-.meta{color:var(--mute);font-size:.8rem;font-weight:400}
-.meta a{color:var(--accent)}
-.txt{white-space:pre-wrap;font:1rem/1.7 Georgia,"Times New Roman",serif;max-width:70ch;margin:10px 0 4px}
-[hidden]{display:none!important}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+progress{width:100%;height:10px;margin-top:14px;accent-color:var(--accent)}
+#status{margin:10px 0 0;font-size:.92rem;color:var(--muted)}
+#status.err{color:var(--err)}
+audio{width:100%;margin-top:14px}
+.hide{display:none}
+.tabs{display:flex;gap:6px;margin:0 0 22px;border-bottom:1px solid var(--line)}
+.tabs button{background:transparent;color:var(--muted);border-radius:10px 10px 0 0;border-bottom:3px solid transparent;padding:10px 14px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+textarea{width:100%;min-height:160px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+input[type=range]{accent-color:var(--accent);width:100%}
+.grow{flex:1 1 200px}
+.note{color:var(--muted);font-size:.88rem;margin:14px 0 0}
+footer{margin-top:28px;color:var(--muted);font-size:.85rem}
 </style>
 </head>
 <body>
 <main>
-  <h1>Pengambil Semua Artikel</h1>
-  <p class="sub">Kumpulkan seluruh artikel dari satu blog, lalu unduh sebagai satu file teks.</p>
+  <h1>Alat Audio</h1>
+  <p class="sub">Ubah video jadi MP3, atau bacakan teks dengan suara. Semua berjalan di browser Anda.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-conv" aria-selected="true">Video ke MP3</button>
+    <button role="tab" id="t-tts" aria-selected="false">Teks ke suara</button>
+  </div>
+  <div id="tab-conv">
 
-  <div class="panel">
-    <div class="field">
-      <label for="site">Alamat situs</label>
-      <input type="text" id="site" inputmode="url" placeholder="https://namablog.blogspot.com" autocomplete="off" spellcheck="false">
-    </div>
-    <div class="two">
-      <div class="field">
-        <label for="method">Metode</label>
-        <select id="method">
-          <option value="auto">Otomatis (coba berurutan)</option>
-          <option value="blogger">Feed Blogger</option>
-          <option value="wp">API WordPress</option>
-          <option value="sitemap">Sitemap</option>
+  <label id="drop" for="file" tabindex="-1">
+    <strong>Pilih video atau seret ke sini</strong>
+    <span>MP4, MOV, WebM, MKV, dan format lain yang bisa diputar browser Anda</span>
+  </label>
+  <input id="file" type="file" accept="video/*,audio/*">
+
+  <canvas id="wave" class="hide" aria-label="Gelombang suara"></canvas>
+
+  <section id="panel" class="card hide">
+    <div class="name" id="fname"></div>
+    <div class="meta" id="fmeta"></div>
+    <div class="row">
+      <label>Kualitas
+        <select id="kbps">
+          <option value="96">96 kbps (kecil)</option>
+          <option value="128" selected>128 kbps (standar)</option>
+          <option value="192">192 kbps (bagus)</option>
+          <option value="256">256 kbps</option>
+          <option value="320">320 kbps (terbaik)</option>
         </select>
-      </div>
-      <div class="field">
-        <label for="max">Maksimal artikel</label>
-        <input type="number" id="max" value="200" min="1" max="5000">
-      </div>
+      </label>
+      <label>Saluran
+        <select id="chan">
+          <option value="auto" selected>Sesuai sumber</option>
+          <option value="1">Mono (lebih kecil)</option>
+        </select>
+      </label>
+      <button id="go">Konversi ke MP3</button>
     </div>
-    <div class="field">
-      <label for="proxy">Proxy CORS (opsional)</label>
-      <input type="text" id="proxy" placeholder="https://contoh-proxy/?url={url}" autocomplete="off" spellcheck="false">
-      <p class="note">Isi jika browser menolak akses langsung. Proxy akan melihat semua alamat yang diambil.</p>
-    </div>
-    <div class="btns">
-      <button type="button" class="primary" id="go">Mulai ambil</button>
-      <button type="button" id="stop" disabled>Hentikan</button>
-    </div>
-    <div class="prog" aria-hidden="true"><div id="pb"></div></div>
+    <progress id="bar" class="hide" max="100" value="0"></progress>
     <p id="status" role="status"></p>
-  </div>
-
-  <div class="panel" id="resPanel" hidden>
-    <div class="bar">
-      <h2 id="summary"></h2>
-      <div class="btns">
-        <button type="button" id="dlTxt">Unduh .txt</button>
-        <button type="button" id="dlMd">Unduh .md</button>
-        <button type="button" id="dlJson">Unduh .json</button>
+    <div id="result" class="hide">
+      <audio id="player" controls></audio>
+      <div class="row">
+        <button id="save">Unduh MP3</button>
+        <button id="reset" class="ghost">Konversi file lain</button>
       </div>
     </div>
-    <div class="btns" style="margin-bottom:10px">
-      <select id="fmt" aria-label="Format" style="width:auto"><option value="md">.md</option><option value="txt">.txt</option><option value="json">.json</option></select>
-      <button type="button" id="cpAll">Salin semua</button>
-      <button type="button" id="cpParts">Salin per bagian</button>
-      <button type="button" id="shAll" hidden>Bagikan file</button>
-      <button type="button" id="shText">Tampilkan teks</button>
-    </div>
-    <div id="parts" hidden style="margin-bottom:10px">
-      <p class="note" id="partsNote" style="margin:0 0 8px"></p>
-      <div class="btns" id="partsBtns"></div>
-    </div>
-    <textarea id="raw" hidden readonly aria-label="Teks hasil" style="width:100%;min-height:220px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:.85rem/1.5 ui-monospace,Menlo,Consolas,monospace;margin-bottom:10px"></textarea>
-    <p class="note" style="margin:0 0 6px">Kalau tombol unduh tidak bekerja (misalnya di editor HTML di HP), pakai Salin semua, Bagikan file, atau Tampilkan teks.</p>
-    <div id="list"></div>
+  </section>
+
   </div>
+  <div id="tab-tts" class="hide">
+    <textarea id="ttext" placeholder="Ketik atau tempel teks di sini…" aria-label="Teks yang akan dibacakan"></textarea>
+    <div class="row">
+      <label class="grow">Suara
+        <select id="voice"></select>
+      </label>
+      <label style="flex-direction:row;align-items:center;gap:8px;flex:1 1 100%"><input id="onlyid" type="checkbox" checked><span>Hanya suara Indonesia</span></label>
+      <label style="flex-direction:row;align-items:center;gap:8px;flex:1 1 100%"><input id="onlylocal" type="checkbox"><span>Hanya suara offline (lokal)</span>
+      </label>
+    </div>
+    <div class="row">
+      <label class="grow">Kecepatan: <span id="rv">1.0×</span>
+        <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1">
+      </label>
+      <label class="grow">Nada: <span id="pv">1.0</span>
+        <input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1">
+      </label>
+    </div>
+    <div class="row">
+      <button id="tplay">Putar</button>
+      <button id="tpause" class="ghost" disabled>Jeda</button>
+      <button id="tstop" class="ghost" disabled>Berhenti</button>
+    </div>
+    <div class="row"><button id="trec" class="ghost">Rekam jadi MP3</button></div>
+    <p id="tstatus" class="note" role="status"></p>
+    <div id="tresult" class="hide">
+      <audio id="tplayer" controls></audio>
+      <div class="row"><button id="tsave">Unduh MP3</button></div>
+    </div>
+    <p class="note">Suara dibacakan langsung oleh browser dan perangkat Anda, jadi daftar suara berbeda di tiap perangkat. Untuk menyimpan MP3, browser merekam suara dari tab ini secara real-time, jadi hanya jalan di Chrome atau Edge di komputer. Saat diminta, pilih tab ini dan centang “Bagikan audio tab”. Durasi rekaman sama dengan lama teks dibacakan.</p>
+  </div>
+  <footer id="foot">Video besar (di atas ±500 MB) bisa gagal karena batas memori browser. Coba potong videonya dulu jika itu terjadi.</footer>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i)};
-  var BLOCK=/^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE|PRE|TR|SECTION|ARTICLE|TABLE|FIGURE|FIGCAPTION|HR)$/;
-  var JUNK='script,style,noscript,nav,footer,header,aside,form,iframe,svg,button,select,.post-footer,.comments,#comments,.sharing,.share-buttons,.related-posts,.widget,.sidebar,.blog-pager';
-  var CANDS=['.post-body','.entry-content','.post-content','.article-body','[itemprop=articleBody]','article','main','#content'];
-  var items=[],stopped=false,running=false;
+  var $ = function(id){return document.getElementById(id)};
+  var fileEl=$('file'), drop=$('drop'), panel=$('panel'), canvas=$('wave');
+  var current=null, mp3Blob=null, audioBuf=null, objUrl=null;
 
-  function status(m,err){var s=$('status');s.textContent=m;s.className=err?'err':''}
-  function progress(f){$('pb').style.width=Math.max(0,Math.min(1,f))*100+'%'}
-  function wrap(u){
-    var p=$('proxy').value.trim();
-    if(!p)return u;
-    return p.indexOf('{url}')>-1?p.replace('{url}',encodeURIComponent(u)):p+encodeURIComponent(u);
-  }
-  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-  function limit(){return Math.max(1,Math.min(5000,parseInt($('max').value,10)||200))}
+  function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+  function fmtTime(s){var m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+(r<10?'0':'')+r}
+  function status(t,err){var e=$('status');e.textContent=t;e.className=err?'err':''}
 
-  function toText(node){
-    var out='';
-    (function walk(n){
-      if(n.nodeType===3){out+=n.nodeValue.replace(/\s+/g,' ');return}
-      if(n.nodeType!==1)return;
-      if(n.tagName==='BR'){out+='\n';return}
-      var b=BLOCK.test(n.tagName);
-      if(b)out+='\n\n';
-      Array.prototype.forEach.call(n.childNodes,walk);
-      if(b)out+='\n\n';
-    })(node);
-    return out.replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-  }
-  function htmlToText(html){
-    var d=new DOMParser().parseFromString(html||'','text/html');
-    Array.prototype.forEach.call(d.querySelectorAll('script,style,noscript'),function(e){e.remove()});
-    return toText(d.body);
-  }
-  function plain(html){return new DOMParser().parseFromString(html||'','text/html').body.textContent.replace(/\s+/g,' ').trim()}
+  ['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+  ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')})});
+  drop.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)pick(f)});
+  fileEl.addEventListener('change',function(){if(fileEl.files[0])pick(fileEl.files[0])});
 
-  function extractPage(html){
-    var doc=new DOMParser().parseFromString(html,'text/html');
-    var t=(doc.querySelector('h1.post-title,h3.post-title,h1.entry-title,h1')||doc.querySelector('title')||{}).textContent||'';
-    Array.prototype.forEach.call(doc.querySelectorAll(JUNK),function(e){e.remove()});
-    var best=null,i;
-    for(i=0;i<CANDS.length;i++){var el=doc.querySelector(CANDS[i]);if(el&&el.textContent.trim().length>200){best=el;break}}
-    if(!best){
-      var max=0;
-      Array.prototype.forEach.call(doc.querySelectorAll('div,section,td'),function(el){
-        var len=0;Array.prototype.forEach.call(el.children,function(c){if(c.tagName==='P')len+=c.textContent.length});
-        if(len>max){max=len;best=el}
-      });
+  function pick(f){
+    current=f;mp3Blob=null;audioBuf=null;
+    if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}
+    $('fname').textContent=f.name;
+    $('fmeta').textContent=fmtSize(f.size);
+    $('result').classList.add('hide');$('bar').classList.add('hide');
+    $('go').disabled=false;status('');
+    panel.classList.remove('hide');
+  }
+
+  function drawWave(buf){
+    var dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
+    canvas.width=w*dpr;canvas.height=h*dpr;
+    var c=canvas.getContext('2d');c.scale(dpr,dpr);c.clearRect(0,0,w,h);
+    var d=buf.getChannelData(0),step=Math.max(1,Math.floor(d.length/w));
+    c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--wave').trim()||'#0f7b8a';
+    for(var x=0;x<w;x++){
+      var mx=0,start=x*step;
+      for(var i=0;i<step;i+=Math.ceil(step/40)){var v=Math.abs(d[start+i]||0);if(v>mx)mx=v}
+      var bh=Math.max(1,mx*h*.9);c.fillRect(x,(h-bh)/2,1,bh);
     }
-    return{title:t.replace(/\s+/g,' ').trim(),text:toText(best||doc.body)};
   }
 
-  async function getText(u){
-    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
-    var r=await fetch(wrap(u));
-    if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e}
-    return r.text();
-  }
+  function tick(){return new Promise(function(r){setTimeout(r,0)})}
 
-  function jsonp(url){
-    return new Promise(function(res,rej){
-      var cb='_bl'+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement('script');
-      function done(){clearTimeout(t);delete window[cb];sc.remove()}
-      var t=setTimeout(function(){done();rej(new Error('waktu habis'))},25000);
-      window[cb]=function(d){done();res(d)};
-      sc.onerror=function(){done();rej(new Error('Failed to load feed'))};
-      sc.src=url+'&alt=json-in-script&callback='+cb;
-      document.head.appendChild(sc);
-    });
-  }
+  async function convert(){
+    if(!current)return;
+    if(typeof lamejs==='undefined'){status('Pustaka encoder gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.',true);return}
+    $('go').disabled=true;$('result').classList.add('hide');
+    var bar=$('bar');bar.classList.remove('hide');bar.value=0;
+    try{
+      status('Membaca file…');
+      var data=await current.arrayBuffer();
+      status('Mengekstrak audio…');
+      var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+      try{audioBuf=await ctx.decodeAudioData(data)}finally{ctx.close&&ctx.close()}
+      canvas.classList.remove('hide');drawWave(audioBuf);
+      $('fmeta').textContent=fmtSize(current.size)+' · durasi '+fmtTime(audioBuf.duration);
 
-  /* --- Metode 1: feed Blogger --- */
-  async function viaBlogger(origin,max){
-    var start=1,out=[];
-    while(!stopped&&out.length<max){
-      var fu=origin+'/feeds/posts/default?max-results=150&start-index='+start,d;
-      try{d=JSON.parse(await getText(fu+'&alt=json'))}catch(e){d=await jsonp(fu)}
-      var es=(d.feed&&d.feed.entry)||[];
-      if(!es.length)break;
-      var total=parseInt(d.feed.openSearch$totalResults&&d.feed.openSearch$totalResults.$t,10)||0;
-      es.forEach(function(e){
-        if(out.length>=max)return;
-        var link=(e.link||[]).filter(function(l){return l.rel==='alternate'})[0];
-        out.push({title:e.title.$t,url:link?link.href:'',date:e.published?e.published.$t.slice(0,10):'',
-          text:htmlToText(e.content?e.content.$t:(e.summary?e.summary.$t:''))});
-      });
-      start+=es.length;
-      status('Feed Blogger: '+out.length+(total?' dari '+total:'')+' artikel...');
-      progress(total?out.length/Math.min(total,max):0.5);
-      if(total&&start>total)break;
-    }
-    return out;
-  }
-
-  /* --- Metode 2: API WordPress --- */
-  async function viaWP(origin,max){
-    var out=[],p=1;
-    while(!stopped&&out.length<max){
-      var arr;
-      try{arr=JSON.parse(await getText(origin+'/wp-json/wp/v2/posts?per_page=100&page='+p+'&_fields=title,link,date,content'))}
-      catch(e){if(p>1&&e.status===400)break;throw e}
-      if(!arr.length)break;
-      arr.forEach(function(a){
-        if(out.length>=max)return;
-        out.push({title:plain(a.title&&a.title.rendered),url:a.link,date:(a.date||'').slice(0,10),text:htmlToText(a.content&&a.content.rendered)});
-      });
-      status('API WordPress: '+out.length+' artikel...');
-      progress(Math.min(0.9,out.length/max));
-      p++;
-    }
-    return out;
-  }
-
-  /* --- Metode 3: sitemap + ambil tiap halaman --- */
-  async function locs(u){
-    var x=new DOMParser().parseFromString(await getText(u),'text/xml');
-    var isIndex=!!x.querySelector('sitemapindex');
-    var l=Array.prototype.map.call(x.querySelectorAll('loc'),function(n){return n.textContent.trim()});
-    return{isIndex:isIndex,list:l};
-  }
-  async function viaSitemap(origin,max){
-    var top=await locs(origin+'/sitemap.xml'),urls=[];
-    if(top.isIndex){
-      var subs=top.list.slice(0,30);
-      for(var i=0;i<subs.length&&!stopped&&urls.length<max;i++){
-        status('Membaca sitemap '+(i+1)+' dari '+subs.length+'...');
-        try{urls=urls.concat((await locs(subs[i])).list)}catch(e){}
+      var forceMono=$('chan').value==='1';
+      var ch=(forceMono||audioBuf.numberOfChannels<2)?1:2;
+      var sr=audioBuf.sampleRate,kbps=parseInt($('kbps').value,10);
+      var enc=new lamejs.Mp3Encoder(ch,sr,kbps);
+      var L=audioBuf.getChannelData(0),R=ch===2?audioBuf.getChannelData(1):null;
+      if(forceMono&&audioBuf.numberOfChannels>1){
+        var R0=audioBuf.getChannelData(1),M=new Float32Array(L.length);
+        for(var k=0;k<L.length;k++)M[k]=(L[k]+R0[k])/2;L=M;
       }
-    }else urls=top.list;
-    urls=urls.filter(function(u,i){return urls.indexOf(u)===i&&!/\.(jpe?g|png|gif|webp|pdf|xml)(\?|$)/i.test(u)}).slice(0,max);
-    if(!urls.length)return[];
-    var out=[],next=0,done=0;
-    async function worker(){
-      while(!stopped){
-        var i=next++;if(i>=urls.length)return;
-        try{
-          var r=extractPage(await getText(urls[i]));
-          if(r.text.length>100)out.push({title:r.title,url:urls[i],date:'',text:r.text});
-        }catch(e){}
-        done++;
-        status('Mengambil halaman '+done+' dari '+urls.length+'...');
-        progress(done/urls.length);
-        await sleep(300);
+      var n=L.length,block=1152,parts=[],lb=new Int16Array(block),rb=new Int16Array(block);
+      function toI16(src,off,dst){for(var j=0;j<block;j++){var s=src[off+j]||0;s=s<-1?-1:s>1?1:s;dst[j]=s<0?s*32768:s*32767}}
+      status('Mengubah ke MP3…');
+      for(var i=0,c=0;i<n;i+=block,c++){
+        toI16(L,i,lb);
+        var out=ch===2?(toI16(R,i,rb),enc.encodeBuffer(lb,rb)):enc.encodeBuffer(lb);
+        if(out.length)parts.push(new Uint8Array(out));
+        if(c%60===0){bar.value=Math.round(i/n*100);await tick()}
       }
+      var end=enc.flush();if(end.length)parts.push(new Uint8Array(end));
+      mp3Blob=new Blob(parts,{type:'audio/mpeg'});
+      bar.value=100;
+      objUrl=URL.createObjectURL(mp3Blob);
+      $('player').src=objUrl;
+      $('result').classList.remove('hide');
+      status('Selesai. Ukuran MP3: '+fmtSize(mp3Blob.size)+'.');
+    }catch(e){
+      status('Gagal mengonversi. Browser tidak bisa membaca audio dari file ini, atau file terlalu besar. Coba format lain seperti MP4 atau WebM.',true);
+      console.error(e);
+    }finally{$('go').disabled=false}
+  }
+
+  async function save(){
+    if(!mp3Blob)return;
+    var name=current.name.replace(/\.[^.]+$/,'')+'.mp3';
+    var dl=null;
+    try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
+    if(dl){
+      try{await dl.save({filename:name,data:mp3Blob});status('Tersimpan: '+name)}
+      catch(e){if(e&&e.code==='declined')status('Unduhan dibatalkan.');else status('Gagal menyimpan file. Coba lagi.',true)}
+    }else{
+      var a=document.createElement('a');a.href=objUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();
     }
-    await Promise.all([worker(),worker(),worker()]);
-    return out;
   }
 
-  var METHODS={blogger:viaBlogger,wp:viaWP,sitemap:viaSitemap};
-  var NAMES={blogger:'feed Blogger',wp:'API WordPress',sitemap:'sitemap'};
-
-  async function run(){
-    if(running)return;
-    var site=$('site').value.trim();
-    if(!/^https?:\/\//i.test(site)){status('Alamat situs harus diawali http:// atau https://',true);return}
-    var origin;
-    try{origin=new URL(site).origin}catch(e){status('Alamat situs tidak valid.',true);return}
-    if(location.protocol==='https:'&&origin.indexOf('http://')===0)origin='https://'+origin.slice(7);
-    running=true;stopped=false;items=[];
-    $('go').disabled=true;$('stop').disabled=false;$('resPanel').hidden=true;progress(0);
-    var m=$('method').value,order=m==='auto'?['blogger','wp','sitemap']:[m],used='',errs=[];
-    for(var i=0;i<order.length&&!stopped;i++){
-      try{
-        var r=await METHODS[order[i]](origin,limit());
-        if(r.length){items=r;used=order[i];break}
-        errs.push(NAMES[order[i]]+': tidak ada hasil');
-      }catch(e){errs.push(NAMES[order[i]]+': '+e.message)}
-    }
-    running=false;$('go').disabled=false;$('stop').disabled=true;
-    if(!items.length){
-      status('Tidak ada artikel yang berhasil diambil ('+errs.join('; ')+'). Jika ada tulisan "Failed to fetch", browser menolak akses lintas situs: isi proxy CORS.',true);
-      return;
-    }
-    progress(1);
-    status((stopped?'Dihentikan. ':'Selesai. ')+items.length+' artikel diambil lewat '+NAMES[used]+'.');
-    render();
-  }
-
-  function render(){
-    var words=items.reduce(function(n,a){return n+a.text.split(/\s+/).length},0);
-    $('summary').textContent=items.length+' artikel, '+words.toLocaleString('id-ID')+' kata';
-    var list=$('list');list.textContent='';
-    items.forEach(function(a){
-      var d=document.createElement('details'),s=document.createElement('summary'),meta=document.createElement('div');
-      s.textContent=a.title||'(tanpa judul)';
-      meta.className='meta';
-      meta.textContent=a.date?a.date+' ':'';
-      if(/^https?:/i.test(a.url)){var l=document.createElement('a');l.href=a.url;l.target='_blank';l.rel='noopener noreferrer';l.textContent='buka asli';meta.appendChild(l)}
-      s.appendChild(document.createElement('br'));s.appendChild(meta);
-      d.appendChild(s);
-      d.addEventListener('toggle',function(){
-        if(d.open&&!d.querySelector('.txt')){var t=document.createElement('div');t.className='txt';t.textContent=a.text;d.appendChild(t)}
-      });
-      list.appendChild(d);
-    });
-    $('resPanel').hidden=false;
-  }
-
-  function save(name,type,data){
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
-    a.download=name;document.body.appendChild(a);a.click();a.remove();
-  }
-  var host=function(){try{return new URL($('site').value.trim()).hostname}catch(e){return'situs'}};
-
-  $('go').onclick=run;
-  $('stop').onclick=function(){stopped=true;status('Menghentikan...')};
-  var PART=200000;
-  var SEP={md:'\n\n---\n\n',txt:'\n\n==========\n\n'};
-  function fmtItem(f,a){
-    if(f==='md'){
-      var t='# '+(a.title||'(tanpa judul)').replace(/\s+/g,' ')+'\n\n',m=[];
-      if(a.date)m.push('Tanggal: '+a.date);
-      if(a.url)m.push('Sumber: '+a.url);
-      if(m.length)t+=m.join('  \n')+'\n\n';
-      return t+a.text;
-    }
-    return a.title+'\n'+a.url+(a.date?'\n'+a.date:'')+'\n\n'+a.text;
-  }
-  function joinItems(f,list){return f==='json'?JSON.stringify(list,null,2):list.map(function(a){return fmtItem(f,a)}).join(SEP[f])}
-  function build(f){
-    var h=host(),meta={md:['.md','text/markdown'],txt:['.txt','text/plain'],json:['.json','application/json']}[f];
-    return{name:h+'-artikel'+meta[0],type:meta[1],data:joinItems(f,items)};
-  }
-  function splitParts(f){
-    var out=[],cur=[],len=0;
-    items.forEach(function(a){
-      var l=(f==='json'?JSON.stringify(a):fmtItem(f,a)).length+10;
-      if(cur.length&&len+l>PART){out.push(cur);cur=[];len=0}
-      cur.push(a);len+=l;
-    });
-    if(cur.length)out.push(cur);
-    return out.map(function(g){return joinItems(f,g)});
-  }
-  [['dlTxt','txt'],['dlMd','md'],['dlJson','json']].forEach(function(x){
-    $(x[0]).onclick=function(){var b=build(x[1]);save(b.name,b.type,b.data)};
+  $('go').addEventListener('click',convert);
+  $('save').addEventListener('click',save);
+  $('reset').addEventListener('click',function(){
+    panel.classList.add('hide');canvas.classList.add('hide');fileEl.value='';current=null;mp3Blob=null;
+    $('player').removeAttribute('src');
   });
+  window.addEventListener('resize',function(){if(audioBuf&&!canvas.classList.contains('hide'))drawWave(audioBuf)});
 
-  var raw=$('raw');
-  function showRaw(t){raw.hidden=false;raw.value=t;raw.scrollTop=0;raw.select()}
-  $('shText').onclick=function(){showRaw(build($('fmt').value).data)};
-  function copyText(t,ok,fail){
-    function fb(){
-      showRaw(t);
-      var d=false;try{d=document.execCommand('copy')}catch(e){}
-      d?ok():fail();
-    }
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+  /* Tabs */
+  function showTab(which){
+    var tts=which==='tts';
+    $('tab-conv').classList.toggle('hide',tts);
+    $('tab-tts').classList.toggle('hide',!tts);
+    $('foot').classList.toggle('hide',tts);
+    $('t-conv').setAttribute('aria-selected',String(!tts));
+    $('t-tts').setAttribute('aria-selected',String(tts));
+    if(!tts&&audioBuf&&!canvas.classList.contains('hide'))drawWave(audioBuf);
   }
-  function showParts(why){
-    var ps=splitParts($('fmt').value),box=$('partsBtns');
-    box.textContent='';
-    $('partsNote').textContent=why+' Salin satu per satu, lalu tempel berurutan di aplikasi catatan. Kalau salah satu gagal, teksnya muncul di kotak: tekan lama dan salin manual.';
-    ps.forEach(function(t,k){
-      var b=document.createElement('button');
-      b.type='button';
-      var label='Bagian '+(k+1)+' dari '+ps.length+' ('+Math.round(t.length/1000)+' rb karakter)';
-      b.textContent=label;
-      b.onclick=function(){
-        copyText(t,function(){b.textContent='✓ '+label},function(){b.textContent='Salin manual: '+label});
-      };
-      box.appendChild(b);
-    });
-    $('parts').hidden=false;
+  $('t-conv').addEventListener('click',function(){showTab('conv')});
+  $('t-tts').addEventListener('click',function(){showTab('tts')});
+
+  /* Teks ke suara */
+  var synth=window.speechSynthesis,voices=[];
+  function tstatus(t){$('tstatus').textContent=t}
+  function isId(v){return /^(id|in)([-_]|$)/i.test(v.lang)||/indonesia/i.test(v.name)}
+  function help(){
+    var ua=navigator.userAgent;
+    if(/Android/i.test(ua))return 'Di Android: buka Pengaturan, cari Output text-to-speech, ketuk ikon roda gigi, pilih Instal data suara, lalu pilih Indonesia (nama menu bisa sedikit beda tiap merek). Setelah itu muat ulang halaman.';
+    if(/Windows/i.test(ua))return 'Di Windows: buka Pengaturan > Waktu & bahasa > Ucapan > Tambahkan suara, pilih Indonesia, lalu buka ulang browser. Di Edge tersedia juga suara Gadis dan Ardi (Natural).';
+    return 'Pasang suara bahasa Indonesia di pengaturan suara sistem Anda, lalu buka ulang browser.';
   }
-  $('cpParts').onclick=function(){showParts('Hasil dibagi supaya muat di clipboard.')};
-  $('fmt').onchange=function(){$('parts').hidden=true};
-  $('cpAll').onclick=function(){
-    var b=$('cpAll'),t=build($('fmt').value).data;
-    if(t.length>300000){showParts('Hasil terlalu besar untuk sekali salin (batas clipboard Android).');return}
-    copyText(t,function(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin semua'},1800)},
-      function(){b.textContent='Salin manual dari kotak';setTimeout(function(){b.textContent='Salin semua'},3000)});
-  };
-  try{
-    if(navigator.canShare&&typeof File==='function'&&navigator.canShare({files:[new File(['a'],'a.txt',{type:'text/plain'})]}))$('shAll').hidden=false;
-  }catch(e){}
-  $('shAll').onclick=function(){
-    var b=build($('fmt').value);
-    navigator.share({files:[new File([b.data],b.name,{type:b.type})]}).catch(function(e){
-      if(e&&e.name!=='AbortError')showRaw(b.data);
+  function rank(v){
+    if(!isId(v))return 3;
+    if(/Natural/i.test(v.name))return 0;
+    return v.localService?2:1;
+  }
+  function loadVoices(){
+    voices=synth.getVoices();
+    var sel=$('voice'),prev=sel.value;sel.textContent='';
+    voices.filter(function(v){return (!$('onlyid').checked||isId(v)||!voices.some(isId))&&(!$('onlylocal').checked||v.localService)}).sort(function(a,b){
+      var ai=rank(a),bi=rank(b);
+      return ai-bi||a.lang.localeCompare(b.lang)||a.name.localeCompare(b.name);
+    }).forEach(function(v){
+      var o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name.replace(/^Microsoft /,'')+' ('+v.lang+')'+(v.localService?' · offline':' · online');sel.appendChild(o);
     });
-  };
+    if(prev&&Array.prototype.some.call(sel.options,function(o){return o.value===prev}))sel.value=prev;
+    var hasId=voices.some(function(v){return isId(v)&&(!$('onlylocal').checked||v.localService)});
+    if(!voices.length)tstatus('Belum ada suara yang tersedia di perangkat ini.');
+    else if(!hasId)tstatus('Belum ada suara Indonesia di perangkat ini. '+help());
+    else if(!prev)tstatus('Suara Indonesia dipilih otomatis. Anda bisa menggantinya di daftar.');
+    else tstatus('');
+  }
+  function setBtns(speaking){
+    $('tplay').disabled=speaking;$('tpause').disabled=!speaking;$('tstop').disabled=!speaking;
+    $('tpause').textContent='Jeda';
+  }
+  if(!synth){
+    $('tplay').disabled=true;
+    tstatus('Browser ini belum mendukung fitur baca teks. Coba Chrome, Edge, atau Safari terbaru.');
+  }else{
+    loadVoices();synth.onvoiceschanged=loadVoices;
+    $('onlylocal').addEventListener('change',loadVoices);
+    $('onlyid').addEventListener('change',loadVoices);
+    var tries=0,iv=setInterval(function(){if(voices.length||++tries>10)clearInterval(iv);else loadVoices()},500);
+    if(/Android/i.test(navigator.userAgent))$('tpause').hidden=true;
+    $('rate').addEventListener('input',function(){$('rv').textContent=parseFloat(this.value).toFixed(1)+'×'});
+    $('pitch').addEventListener('input',function(){$('pv').textContent=parseFloat(this.value).toFixed(1)});
+    $('tplay').addEventListener('click',function(){
+      var text=$('ttext').value.trim();
+      if(!text){tstatus('Tulis teks dulu, lalu klik Putar.');return}
+      synth.cancel();
+      var v=voices.filter(function(x){return x.voiceURI===$('voice').value})[0];
+      var chunks=text.match(/[^.!?\n]+[.!?]*\s*/g)||[text],queue=[],buf='';
+      chunks.forEach(function(c){if((buf+c).length>180&&buf){queue.push(buf);buf=c}else buf+=c});
+      if(buf.trim())queue.push(buf);
+      queue.forEach(function(part,i){
+        var u=new SpeechSynthesisUtterance(part);
+        if(v){u.voice=v;u.lang=v.lang.replace('_','-')}else u.lang='id-ID';
+        u.rate=parseFloat($('rate').value);u.pitch=parseFloat($('pitch').value);
+        u.onend=function(){if(i===queue.length-1){setBtns(false);tstatus('Selesai.')}};
+        u.onerror=function(e){if(e.error!=='canceled'&&e.error!=='interrupted'){setBtns(false);tstatus('Suara gagal diputar. Coba pilih suara lain.')}};
+        synth.speak(u);
+      });
+      setBtns(true);tstatus('Membacakan…');
+    });
+    $('tpause').addEventListener('click',function(){
+      if(synth.paused){synth.resume();this.textContent='Jeda';tstatus('Membacakan…')}
+      else{synth.pause();this.textContent='Lanjut';tstatus('Dijeda.')}
+    });
+    $('tstop').addEventListener('click',function(){synth.cancel();setBtns(false);tstatus('Dihentikan.')});
+    window.addEventListener('pagehide',function(){synth.cancel()});
+
+    /* Rekam hasil bacaan jadi MP3 */
+    var tblob=null,turl=null;
+    var canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!/Android|iPhone|iPad/i.test(navigator.userAgent);
+    if(!canRec){$('trec').disabled=true;$('trec').textContent='Rekam MP3 (Chrome atau Edge di komputer)'}
+    $('trec').addEventListener('click',async function(){
+      if(!$('ttext').value.trim()){tstatus('Tulis teks dulu, lalu klik Rekam jadi MP3.');return}
+      if(typeof lamejs==='undefined'){tstatus('Pustaka encoder gagal dimuat. Muat ulang halaman.');return}
+      var stream;
+      try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'})}
+      catch(e){tstatus('Perekaman dibatalkan, atau tidak diizinkan di halaman ini. Coba buka halaman ini di tab sendiri.');return}
+      var at=stream.getAudioTracks();
+      if(!at.length){stream.getTracks().forEach(function(t){t.stop()});tstatus('Audio tab tidak ikut dibagikan. Ulangi, pilih tab ini, lalu centang Bagikan audio tab.');return}
+      var rec=new MediaRecorder(new MediaStream(at)),chunks=[];
+      rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+      var stopped=new Promise(function(r){rec.onstop=r});
+      $('trec').disabled=true;$('tresult').classList.add('hide');
+      rec.start();
+      $('tplay').click();
+      tstatus('Merekam… jangan tutup atau pindah tab sampai selesai.');
+      await new Promise(function(r){
+        var started=false,idle=0,waited=0;
+        var iv=setInterval(function(){
+          waited++;
+          if(synth.speaking||synth.pending){started=true;idle=0}else if(started){idle++}
+          if((started&&idle>=3)||(!started&&waited>40)){clearInterval(iv);r()}
+        },300);
+      });
+      await new Promise(function(r){setTimeout(r,600)});
+      rec.stop();stream.getTracks().forEach(function(t){t.stop()});await stopped;
+      try{
+        tstatus('Mengubah ke MP3…');
+        var ab=await new Blob(chunks).arrayBuffer();
+        var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),buf;
+        try{buf=await ctx.decodeAudioData(ab)}finally{ctx.close&&ctx.close()}
+        var d=buf.getChannelData(0),a0=0,a1=d.length,th=0.01;
+        while(a0<a1&&Math.abs(d[a0])<th)a0++;
+        while(a1>a0&&Math.abs(d[a1-1])<th)a1--;
+        var pad=Math.round(buf.sampleRate*0.15);a0=Math.max(0,a0-pad);a1=Math.min(d.length,a1+pad);
+        if(a1-a0<buf.sampleRate/4)throw new Error('silent');
+        var enc=new lamejs.Mp3Encoder(1,buf.sampleRate,96),parts=[],blk=new Int16Array(1152);
+        for(var i=a0,c=0;i<a1;i+=1152,c++){
+          for(var j=0;j<1152;j++){var s=i+j<a1?d[i+j]:0;s=s<-1?-1:s>1?1:s;blk[j]=s<0?s*32768:s*32767}
+          var o=enc.encodeBuffer(blk);if(o.length)parts.push(new Uint8Array(o));
+          if(c%200===0)await tick();
+        }
+        var e2=enc.flush();if(e2.length)parts.push(new Uint8Array(e2));
+        tblob=new Blob(parts,{type:'audio/mpeg'});
+        if(turl)URL.revokeObjectURL(turl);
+        turl=URL.createObjectURL(tblob);
+        $('tplayer').src=turl;$('tresult').classList.remove('hide');
+        tstatus('Selesai. Ukuran MP3: '+fmtSize(tblob.size)+'.');
+      }catch(e){
+        tstatus('Rekaman kosong atau gagal diproses. Pastikan audio tab ikut dibagikan dan suara tidak dimatikan, lalu coba lagi.');
+        console.error(e);
+      }finally{$('trec').disabled=false}
+    });
+    $('tsave').addEventListener('click',async function(){
+      if(!tblob)return;
+      var name='teks-ke-suara.mp3',dl=null;
+      try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
+      if(dl){
+        try{await dl.save({filename:name,data:tblob});tstatus('Tersimpan: '+name)}
+        catch(e){tstatus(e&&e.code==='declined'?'Unduhan dibatalkan.':'Gagal menyimpan file. Coba lagi.')}
+      }else{
+        var a=document.createElement('a');a.href=turl;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      }
+    });
+  }
 })();
 </script>
 </body>
