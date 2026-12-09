@@ -77,7 +77,7 @@ summary{cursor:pointer;font-weight:600}
     <div class="field">
       <label for="proxy">Proxy CORS (opsional)</label>
       <input type="text" id="proxy" placeholder="https://contoh-proxy/?url={url}" autocomplete="off" spellcheck="false">
-      <p class="note">Isi jika browser menolak akses langsung. Proxy akan melihat semua alamat yang diambil.</p>
+      <p class="note">Isi jika browser menolak akses langsung. Di Vercel, <code>/api/proxy?url={url}</code> memakai fungsi proxy milikmu sendiri (folder api). Kosongkan untuk akses langsung.</p>
     </div>
     <div class="btns">
       <button type="button" class="primary" id="go">Mulai ambil</button>
@@ -160,6 +160,7 @@ summary{cursor:pointer;font-weight:600}
   var JUNK='script,style,noscript,nav,footer,header,aside,form,iframe,svg,button,select,.post-footer,.comments,#comments,.sharing,.share-buttons,.related-posts,.widget,.sidebar,.blog-pager';
   var CANDS=['.post-body','.entry-content','.post-content','.article-body','[itemprop=articleBody]','article','main','#content'];
   var items=[],stopped=false,running=false;
+  if(/^https?:$/.test(location.protocol)&&!$('proxy').value)$('proxy').value='/api/proxy?url={url}';
 
   function status(m,err){var s=$('status');s.textContent=m;s.className=err?'err':''}
   function progress(f){$('pb').style.width=Math.max(0,Math.min(1,f))*100+'%'}
