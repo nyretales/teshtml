@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDF oxis.org per bagian</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1b18;--mute:#6a655c;--line:#dcd7cc;--accent:#8a3b12;--accent-ink:#fff;--bar:#e8e2d4;--bad:#b3261e;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120f;--panel:#1d1a16;--ink:#ece7dd;--mute:#a39c8e;--line:#332f28;--accent:#e08a5a;--accent-ink:#1a0e06;--bar:#2b2620;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+h1{font:700 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+input[type=text],input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.small{padding:6px 10px;font-size:.85rem}
+button:disabled{opacity:.5;cursor:default}
+.field{margin-bottom:12px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{color:var(--mute);font-size:.85rem;margin:8px 0 0}
+.prog{height:6px;background:var(--bar);border-radius:3px;overflow:hidden;margin-top:12px}
+.prog>div{height:100%;width:0;background:var(--accent);transition:width .2s}
+#status{margin:10px 0 0;color:var(--mute);font-size:.9rem}
+#status.err{color:var(--bad)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.bar .sel{font-weight:600;margin-bottom:6px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+summary{cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:center;font-weight:600}
+summary .cnt{color:var(--mute);font-weight:400;font-size:.85rem;margin-left:auto;white-space:nowrap}
+summary input,.row input{width:auto;flex:none;margin:0}
+.body{border-top:1px solid var(--line);padding:8px 12px 10px}
+.row{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.88rem;margin:0;padding:5px 0;word-break:break-word}
+.row a{color:var(--ink);text-decoration:none}
+.row a:hover{text-decoration:underline}
+.row small{color:var(--mute);margin-left:4px}
+.row.bad a{color:var(--bad)}
+textarea{width:100%;min-height:180px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:.8rem/1.5 ui-monospace,Menlo,Consolas,monospace;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>PDF oxis.org per bagian</h1>
+  <p class="sub">Pilih bagian atau file, lalu unduh sebagai ZIP. Daftar ini diambil dari menu situs oxis.org.</p>
+
+  <div class="panel">
+    <div class="two">
+      <div class="field">
+        <label for="proxy">Proxy CORS</label>
+        <input type="text" id="proxy" placeholder="/api/proxy?url={url}" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="size">Maks. ukuran file (MB)</label>
+        <input type="number" id="size" value="100" min="1" max="500">
+      </div>
+    </div>
+    <p class="note">ZIP butuh proxy karena oxis.org menolak akses langsung dari browser. Taruh file ini di folder yang sama dengan <code>index.html</code> di Vercel supaya <code>/api/proxy</code> terpakai. Tanpa proxy, ketuk judul file untuk membukanya satu per satu.</p>
+  </div>
+
+  <div class="bar">
+    <div class="sel" id="sel">Belum ada file dipilih</div>
+    <div class="btns">
+      <button type="button" class="primary" id="zipSel" disabled>Unduh ZIP</button>
+      <button type="button" id="copySel" disabled>Salin tautan</button>
+      <button type="button" id="stop" disabled>Hentikan</button>
+      <button type="button" class="small" id="all">Pilih semua</button>
+      <button type="button" class="small" id="none">Kosongkan</button>
+    </div>
+    <div class="prog" aria-hidden="true"><div id="pb"></div></div>
+    <p id="status" role="status"></p>
+    <textarea id="raw" hidden readonly aria-label="Daftar tautan"></textarea>
+  </div>
+
+  <div id="list"></div>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var ROOT='https://oxis.org/';
+
+  /* Daftar file. URL = ROOT + b + slug + '.pdf'. Format item: "slug|Judul". */
+  var S=[
+  {n:'Artikel A–B',b:'downloads/',i:["acciaoli-2000|Acciaoli 2000","adhityatama-in-press|Adhityatama et al 2021","akin-duli-2016|Akin Duli 2016","akin-duli-2013|Akin Duli 2013","akin-duli--rosmawati-2018|Akin Duli & Rosmawati","alink|Alink et al 2017","andaya-leonard/andaya-2004|Andaya 2004","andaya-leonard/andaya-2002|Andaya 2002","andaya-leonard/andaya-1984|Andaya 1984","andaya-leonard/andaya-1978|Andaya 1978","anggraeni-et-al|Anggraeni et al 2014","aragon-1990|Aragon 1990","aubert-et-al-2014|Aubert et al 2014","azis-et-al-2016|Azis et al 2016","baker-2005|Baker 2005","bekker-1945|Bekker 1945","bougas-2007-2|Bougas 2007","bougas_bantayan|Bougas 1998","brumm-et-al-2018|Brumm et al 2018","bulbeck-david/bulbeck-2019|Bulbeck 2019","bulbeck-david/bulbeck-2017|Bulbeck 2017","bulbeck-david/bulbeck-2106|Bulbeck 2006a","bulbeck-david/bulbeck-2016|Bulbeck 2016b","bulbeck-david/bulbeck-2013|Bulbeck 2013","bulbeck-david/bulbeck-2010|Bulbeck 2010","bulbeck-david/bulbeck-2009|Bulbeck 2009","bulbeck-david/bulbeck-2008|Bulbeck 2008","bulbeck-david/bulbeck-2005|Bulbeck 2005","bulbeck-david/bulbeck-2004a|Bulbeck 2004a","bulbeck-david/bulbeck-2004b|Bulbeck 2004b","bulbeck-david/bulbeck-2004c|Bulbeck 2004c","bulbeck-david/bulbeck-2003|Bulbeck 2003","bulbeck-david/bulbeck-2000|Bulbeck 2000a","bulbeck-david/bulbeck-2000b|Bulbeck 2000b","bulbeck-david/bulbeck-1996|Bulbeck 1996-97","bulbeck-david/bulbeck-1996-2|Bulbeck 1996","bulbeck-david/bulbeck-1989|Bulbeck 1989","bulbeck-david/bulbeck-1987|Bulbeck 1987","bulbek-and-caldwell-2020|Bulbeck & Caldwell 2020","bulbeck-et-a-2016|Bulbeck et al. 2016","bulbeck-caldwell-2008|Bulbeck & Caldwell 2008","sago-city|Bulbeck et al 2006a","bulbeck-2006|Bulbeck et al 2006b","bulbeck-clune-2002|Bulbeck & Clune 2003","bulbeck--nasruddin-2002|Bulbeck Nasruddin 2002","bulbeck-rawley-2001|Bulbeck & Rawley 2001","bulbeck--prasetyo|Bulbeck & Prasetyo 2000","bulbeck-et-al-1991|Bulbeck et al 2000","burningham-1992|Burningham 1992"]},
+  {n:'Artikel C–G',b:'articles-c-j/',i:["caldwell-ian/caldwell-2015|Caldwell 2014","caldwell-ian/caldwell-2008|Caldwell 2008","caldwell-ian/caldwell1991|Caldwell 1991","caldwell-ian/kitlv-sulsel|Caldwell 1995","caldwell-bougas|Caldwell & Bougas 2004","caldwell-and-lillie|Caldwell & Lillie 2004","caldwell-and-nur|Caldwell & Nur 2005","caldwell-and-wellen-2017|Caldwell & Wellen 2017","caldwell-2016|Caldwell & Wellen 2016","cense_1966|Cense 1966","cummings-william/cummings-2007|Cummings 2007","cummings-william/cummings-2005|Cummings 2005","cummings-william/cummings-2003|Cummings 2003","cummings-william/cummings-2001|Cummings 2001","cummings-william/cummings-2000|Cummings 2000","cummings-william/cummings-1999|Cummings 1999","druce-stephen/durce-2021|Durce 2021","druce-stephen/druce-2020a|Druce 2020a","druce-stephen/druce-2020b|Druce 2020b","druce-stephen/druce-2017|Druce 2017","druce-stephen/druce-2016a|Druce 2016a","druce-stephen/druce-2016b|Druce 2016b","druce-stephen/druce-dating-the-tributary|Druce 2014","druce-stephen/druce-2001|Druce 2001","druce-et-al-2005|Druce et al 2005","esteban-2013|Esteban 2013","esteban-2010|Esteban 2010","fadillah-et-al-2020|Fadillah et al 2020","fakhri-2016|Fakhri 2016","fakhri-et-al|Fakhri et al 2015","gallop-bone-quran|Gallop 2010","gaynor-2017|Gaynor 2017","george-1993|George 1993","george-1991|George 1991","george-1990|George 1990","gibson-thomas/gibson-2021a|Gibson 2021a","gibson-thomas/gibson-2021b|Gibson 2021b","gibson-thomas/gibson-2020a|Gibson 2020","gibson-thomas/gibson-2018|Gibson 2019","gibson-thomas/gibson-2013|Gibson 2013","gibson-thomas/gibson-2008|Gibson 2008","gibson-thomas/2005-from-humility-to-lords|Gibson 2005","gibson-thomas/gibson-2000|Gibson 2000","gibson-thomas/gibson-1995-2|Gibson 1995","gibson-thomas/gibson-1994b|Gibson 1994","glover-1976|Glover 1976","gremmen-1990|Gremmen 1990"]},
+  {n:'Artikel H–L',b:'articles-k-z/',i:["hadrawi-2016|Hadrawi 2016","hadrawi-et-al-2022|Hadrawi et al 2022","muhlis-agus-2018|Hadrawi & Agus 2018","hakim-et-al|Hakim et al 2016a","hakim-et-al-2016b|Hakim et al 2016b","halikowski-smith-2010|Halikowski-Smith 2010","hasanuddin/hasanuddin-2020|Hasanuddin 2020","hasanuddin/hasanuddin-2016-2|Hasanuddin 2016a","hasanuddin/hasanuddin-2016|Hasanuddin 2016b","hasanuddin/hasanuddin-2011|Hasanuddin 2011","hasanuddin-et-al-2020|Hasanuddin et al 2020","hayes--bergh-2016|Hayes & Bergh 2016b","henley-david/henley-2011|Henley 2011","henley-david/henley-2006|Henley 2006","henley-david/henley-2005|Henley 2005a","henley-david/henley-2005b|Henley 2005b","henley-david/henley-2004a|Henley 2004a","henley-david/henley-2004b|Henley 2004b","henley-david/henley-2001|Henley 2001","henley-david/henley-1993|Henley 1993","henley--caldwell-2019|Henley & Caldwell 2019","henley--caldwell-2008|Henley & Caldwell 2008","idrus-2004|Idrus 2004","kusuma-et-al-2017|Kusuma et al 2017","deijk-2014|Kispal-van Deijk 2014","knaap-2006|Knaap 2006","koolhof-sirtjo/koolhof-2008|Koolhof 2008","koolhof-sirtjo/koolhof-2007|Koolhof 2007","koolhof-sirtjo/koolhof-2004|Koolhof 2004","koolhof-sirtjo/koolhof-1999|Koolhof 1999","koolhof_1993|Koolhof & Tol 1993","lapian-2003|Lapian 2003","lerissa-2000|Lerissa 2000","liebner-2005|Liebner 2005","liebner-1993|Liebner 1993","lijf-1953|Lijf 1953","lineton-1975|Lineton 1975","lopez-2018|Lopez 2018","louys-et-al-2016|Louys et al 2016","lowe-2003|Lowe 2003","lucas--dejong-2000|Lucas & deJong 2000"]},
+  {n:'Artikel M–O',b:'m-z/',i:["macknight-campbell/macknight-2018|Macknight 2019","macknight-campbell/macknight-2018-2|Macknight 2018","macknight-campbell/macknight-2016a-2|Macknight 2016a","macknight-campbell/macknight-2016a|Macknight 2016b","macknight-campbell/macknight-2016b|Macknight 2016c","macknight-campbell/macknight-2003|Macknight 2003","macknight-campbell/macknight-2000|Macknight 2000","macknight-campbell/macknight-1993-2|Macknight 1993a","macknight-campbell/macknight-1993|Macknight 1993b","macknight-campbell/macknight-1984|Macknight 1984","macknight-campbell/macknight-1983|Macknight 1983","macknight-campbell/macknight-1975|Macknight 1975","variation|Macknight & Caldwell","maeda-1998|Maeda 1991","maeda-1990|Maeda 1990","mattulada-1982|Mattulada 1982","mcwilliam-et-al|McWilliam et al 2012","mead--lee-2007|Mead & Lee 2007","millar-1983|Millar 1983","miller-2013|Miller 2013","miller-2011|Miller 2016","mills-1975|Mills 1975","mostert-2018|Mostert 2018","muhaeminah-2016|Muhaeminah 2016","mukrimin-2019a|Mukrimin 2019a","mukrimin-2019b|Mukrimin 2019b","mulvaney--soejono|Mulvaney & Soejono","nolde-2021|Nolde 2021","nolde-2009|Nolde 2009","noorduyn-j/in-memorium|Noorduyn, Obituary","noorduyn-j/noorduyn-2000|Noorduyn 2000","noorduyn-j/noorduyn-1993|Noorduyn 1993","noorduyn-j/noorduyn-1993b|Noorduyn 1993b","noorduyn-j/noorduyn-1991|Noorduyn 1991","noorduyn-j/noorduyn-1990|Noorduyn 1990","noorduyn-j/noorduyn-1987|Noorduyn 1987","noorduyn-j/noorduyn-1958|Noorduyn 1978","noorduyn-j/noorduyn-1972|Noorduyn 1972","noorduyn-j/noorduyn-1965|Noorduyn 1965","noorduyn-j/noorduyn-1963|Noorduyn 1963","noorduyn-j/noorduyn-1961|Noorduyn 1961","noorduyn-j/noorduyn-1957|Noorduyn 1957","noorduyn-j/noorduyn-1956|Noorduyn 1956","noorduyn-j/noorduyn-1955|Noorduyn 1955","noorduyn-j/noorduyn-1953|Noorduyn 1953","noorduyn-and-salim-1988|Noorduyn & Salim 1988","nurhayati-2016|Nurhayati 2016","oconnor-et-al-2016|O'Connor et al 2016","oktraviana-2016|Oktraviana 2016","ono-et-al-2016|Ono et al 2016"]},
+  {n:'Artikel P–Z',b:'p-z/',i:["pasqua-bubeck|Pasqua & Bubeck 1998","reid-2000|Reid 2000","reid-1981|Reid 1981","rosmawati-2016|Rosmawati 2016","rossler-2000|Rössler 2000","roessler-1990|Rössler 1990","pelras-christian/pelras-2016|Pelras 2016","pelras-christian/pelras-2000|Pelras 2000","pelras-christian/pelras-1998|Pelras 1998","pelras-christian/pelras-1994|Pelras 1994","pelras-christian/pelras-1985|Pelras 1985","pelras-christian/pelras-1997|Pelras 1977","pelras-christian/pelras-1971|Pelras 1971","roettger-rossler-birgit/rottger-rossler|Röttger-Rössler, Annotated bibliography","roettger-rossler-birgit/rottger-rossler-2014|Röttger-Rössler 2014","roettger-rossler-birgit/rottger-rossler-2013|Röttger-Rössler 2013","roettger-rossler-birgit/rottger-rossler-2012|Röttger-Rössler 2012a","roettger-rossler-birgit/rottger-rossler-2012b|Röttger-Rössler 2012b","roettger-rossler-birgit/rottger-rossler-2009|Röttger-Rössler 2009","roettger-rossler-birgit/rottger-rossler-2000|Röttger-Rössler 2000","roth-dik/roth-2011|Roth 2011","roth-dik/roth-2009|Roth 2009","roth-dik/roth-2005|Roth 2005","roth-dik/roth-2003|Roth 2003","saenong-2012|Saenong 2012","said-2004|Said 2004","schoorl-1985|Schoorl 1985","schrawers-albert/schrauwers-2019|Schrauwers 2019","schrawers-albert/schrawers-2016|Schrauwers 2016","schrawers-albert/schrauwers-2004|Schrauwers 2004","schrawers-albert/schrauwers-1997|Schrauwers 1997","schrawers-albert/schrauwers-1995|Schrauwers 1995","shinatra-2017|Shinatra et al 2017","simons_bulbeck_2004|Simons & Bulbeck 2004","sirk-1986|Sirk 1986","sierk-1975|Sirk 1975","stevenson-2016|Stevenson 2016","somba-2020|Somba 2020","suryatman-et-al-2016|Suryatman et al 2016","sutherland-heather/sutherland-2010|Sutherland 2010","sutherland-heather/sutherland-2004|Sutherland 2004","sutherland-heather/sutherland-2001|Sutherland 2001","sutherland-heather/sutherland-2000|Sutherland 2000","sutherland-heather/sutherland-1989|Sutherland 1989","sutherland-heather/sutherland-1982|Sutherland 1982","sutherland-heather/sutherland-1980|Sutherland 1980","tacon-et-al-2016|Tacon et al 2016","tol-roger/tol-2015|Tol 2015","tol-roger/tol-2009|Tol 2009","tol-roger/tol-2000|Tol 2000","tol-roger/tol-1993|Tol 1993","tol-roger/tol-1992|Tol 1992","welsch-1988|Welsch 1988","wellen-2018|Wellen 2018","wellen|Wellen 2009","wiebke-2012|Wiebke 2012","abidin-1983|Zainal Abidin 1983","zainalabidin_indonesia17_19|Zainal Abidin 1974","zainalabidin_indonesia12_19|Zainal Abidin 1971"]},
+  {n:'Books',b:'books/',i:["land-of-iron-2|Bulbeck & Caldwell 2000","cummings-2010|Cummings 2010","cummings-2007|Cummings 2007","druce_lands-west-of-the|Druce 2009","feddersen-2017|Feddersen 2017","gaynor-2016|Gaynor 2016","gibson-2007|Gibson 2007","henley_fff|Henley 2005","soppeng-1986|Kallupa et al 1989","khunt-satodewo-1990|Khunt-satodewo 1990","macknight-et-al-2020|Macknight et al 2020","bm-grammars|Macknight 2012","macknight-1993|Macknight 1993","noorduyn-1955|Noorduyn 1955","oconnor-et-al-2018|O'Connor et al. 2018","pelras-1996|Pelras 1996"]},
+  {n:'News',b:'news/',i:["oldest-cave-painting|Oldest cave painting","ippa-2018-2|IPPA 2018","toc-terra-australis|TOC Terra Australis","mandar-survey|Mandar Survey","sulawesi_symposium_program_|Sulawesi Symposium Program","maros-2|Maros cave paintings","macknight-2014|Macknight 2014"]},
+  {n:'Resources: Pre-1945 Monographs',b:'resources-3/historic-publications/',i:["adatrechtbundels-ix-1914|Adatrechtbundels IX 1914","adatrechtbundels-xvii-1919|Adatrechtbundels XVII 1919","adatrechtbundels-xxxi-1929|Adatrechtbundels XXXI 1929","adatrechtbundels-xxxvi-1933|Adatrechtbundels XXXVI 1933","bickmore-1868|Bickmore 1868","boxer-1967|Boxer 1967","blok-18011759|Blok 1817","crawfurd-1856|Crawfurd 1856","crawfurd-1820b|Crawfurd 1820","kern-1939-2|Kern 1939 (a)","forrest-1792|Forrest 1792","foreign-office-1919|Foreign Office 1919","gevasaie-1701|Gervaise 1701","hickson-1887|Hickson 1887","kaudern-1925|Kaudern 1925","kaudern-1927|Kaudern 1927","kaudern-1938|Kaudern 1938","kaudern-1944|Kaudern 1944","kern-1939|Kern 1939 (b)","matthes-1883|Matthes 1883","matthes-1875b|Matthes 1875b","matthes-1858|Matthes 1858","mundy-1848|Mundy 1848","pfeiffer-1856|Pfeiffer 1856","rademacher-1786|Rademacher 1786","sarasin_reisen|Sarasin 1905","stavorinus-1798|Stavorinus 1798","jaarboekje-celebes-1865|Sutherland 1865","jaarboekje-celebes-1866|Sutherland 1866"]},
+  {n:'Resources: Pre-1945 Articles',b:'resources-3/pre-1945-articles/',i:["ablij-1938|Ablij 1938","braam-morris-1889|Braam Morris 1889","celebes|Celebes 1911","celebes-1869|Celebes 1869","friedericy_standen|Friedericy 1933","hickson-1887|Hickson 1887","radermacher-1786|Radermacher 1786","raven-1932|Raven 1932","tideman1908|Tideman 1908","verschuer-1883|Verschuer 1883","vosmaer_zuidoostcelebes|Vosmaer 1839","wallace-1866|Wallace 1866"]},
+  {n:'Resources: La Galigo',b:'resources-3/la-galigo/',i:["salim-2003|Salim 2003","01-la-galigo-i|La Galigo I","02-la-galigo-ii|La Galigo II","lagaligo-iv-001-422|La Galigo IV","05-la-galigo-v|La Galigo V","06-la-galigo-vi|La Galigo VI","07-la-galigo-vii|La Galigo VII","08-la-galigo-viii|La Galigo VIII","09-la-galigo-ix|La Galigo IX","10-la-galigo-x|La Galigo X","11-la-galigo-xi|La Galigo XI","12-la-galigo-xii|La Galigo XII"]},
+  {n:'Resources: La Padoma Ennaja',b:'resources-3/la-padoma-ennaja-translater/',i:["nbgyyy|(a) BL Add 12346","nbgvvv|(b) BL Add 12346","nbg162|NBG162","nbg1623|NBG163","nbg210|NBG 210","nbgxxx|Salim (unidentified)"]},
+  {n:'Resources: Baruga',b:'resources-3/baruga/',i:["baruga-01|baruga-01","baruga-02|baruga-02","baruga-03|baruga-03","baruga-04|baruga-04","baruga-05|baruga-05","baruga-06|baruga-06","baruga-07|baruga-07","baruga-08|baruga-08","baruga-09|baruga-09","baruga-10|baruga-10"]},
+  {n:'Resources: Chronologies',b:'resources-3/pre-islamic-chronologies/',i:["bone|Bone","cina|Cina","luwu|Luwu 1","la-kilo|Luwu 2","palakka|Palakka","sidenreng|Sidenreng","wajo|Wajo","west-soppeng|West Soppeng","cina-to-pammana|Cina to Pammana"]},
+  {n:'Resources: Dictionaries',b:'resources-3/dictionaries/',i:["macknight-guide|Macknight, Guide","matthes-1859|Matthes 1859","matthes-1874b|Matthes 1874","said-1977|Said 1977"]},
+  {n:'Resources: Working Papers',b:'resources-3/papers-unpublished/',i:["bulbeck-2012|Bulbeck 2012","ecological-parameters|Bulbeck 1994","caldwell--druce-1998|Caldwell & Druce 1998","druce-1998|Druce 1997","gibson-2001|Gibson 2001","lander--ogloblin-2008|Lander & Ogloblin 2008","sagori-island|Leibner et al. 2016","tompok-tikkaq|Liebner 2002","bajo-origins|Liebner 1994","liebner-1998|Liebner & Ahmad Rahman","boegchr|Macknight 2014","asaa-paper-2004|Macknigth 2004","macknight-repot|Macknight 2002","macknight-1988|Macknight 1998","miller-2014|Miller 2014","miller-2011|Miller 2011","noorduyn1993|Noorduyn 1993","pelras-1985|Pelras 1985","pelras-1971|Pelras 1971","saenong-2012|Saenong 2012","salombe-1978|Salombe 1978","wiebke-2012|Wiebke 2012"]},
+  {n:'Resources: Lain-lain',b:'resources-3/',i:["archaeology/seriation|Seriation","archives/chabot-collection|Chabot INVENTARIS","atlases/matthes-1874c|Matthes 1874 (atlas)","atlases/matthes-1885|Matthes 1885 (atlas)","bibliography/milles-1869|Millies 1869","catalogues/catalogus-proyek-naskah-2|Catalogus Proyek Naskah","catalogues/matthes-1875a|Matthes 1875 (katalog)","manuscripts/chrestomathie|Chrestomathie","manuscripts/speelman-1670|Speelman 1670","miscellaneous/berenice-2021|Sea nonads","miscellaneous/ethnologue-sulawesi-copy|Ethnologue Sulawesi","miscellaneous/nature-2010|Cave art","miscellaneous/tales-of-shipwreck|Tales of Shipwreck","miscellaneous/makasar|Let's Stamp Out Makasar","research/the-towuti-drilling-project/towuti-indonesian|Towuti Indonesian","research/the-towuti-drilling-project/towuti-english|Towuti English"]},
+  {n:'Peta: Sulawesi (berbagai abad)',b:'resources-3/maps-ofsulawesi/',i:["data-maps/rainfall|Rainfall","20th-century/atn-1|Tropish 1","20th-century/atn-2|Tropish 2","20th-century/atn-3|Tropish 3","20th-century/atn-4|Tropish 4","19th-century-maps/sulsel-c19|SulSel C19","18th-century-maps/south-sulawesi-1693-c18|South Sulawesi 1693 (C18 copy)","17th-century-maps/south-sulawesi-1693-1|South Sulawesi 1693 (1)","17th-century-maps/south-sulawesi-2|South Sulawesi 1693 (2)","17th-century-maps/south-sulawesi-1693-3|South Sulawesi 1693 (3)","17th-century-maps/south-sulawesi-4|South Sulawesi 1693 (4)"]},
+  {n:'Peta: Bakosurtanal',b:'resources-3/maps-ofsulawesi/20th-century-maps/',i:["peta-indeks-topografi-sulse|PETA INDEKS","2113-12---amassangan|AMASSANGAN","2112-11---anabanua|ANABANUA","2013-23---balakalumpang|BALAKALUMPANG","2011-22---balang-lompo|BALANG LOMPO","2213-13---ballawai|BALLAWAI","2014-24---bambaloka|BAMBALOKA","2010-34---bantaeng|BANTAENG","2011-64---batubatu|BATUBATU","2109-4251---barang-barang|BARANG-BARANG","2011-61---barru|BARRU","2013-33---batuisi|BATUISI","2012-62---belajen|BELAJEN","2112-42---belopa|BELOPA","2109-4453---benteng|BENTENG","2108-43---bentengjampea|BENTENGJAMPEA","2112-43---beringinjaya|BERINGINJAYA","2013-31---bittuang|BITTUANG","2013-24---bonehau|BONEHAU","2112-41---bonelemo|BONELEMO","2108-51---bonerate|BONERATE","2012-63---buakayu|BUAKAYU","2013-53---budongbudong-2|BUDONGBUDONG","2113-2321---bonebone|BONEBONE","2110-13---bulukumba|BULUKUMBA","2110-43---bulupodo|BULUPODO","2113-22---tg-bulupolo|TG. BULUPOLO","2113-51---buyu-balease|BUYU BALEASE","2111-11---camming|CAMMING","2112-13---compong|COMPONG","2012-34---enrekang|ENREKANG","2311-11---ereke|EREKE","2012-42---galunggalung|GALUNGGALUNG","2010-33---jeneponto|JENEPONTO","2111-12---kadai|KADAI","2013-52---kalumpang|KALUMPANG","2211-22---kambara|KAMBARA","2012-61---karawa|KARAWA","2014-2221---karossa|KAROSSA","2112-12---keera|KEERA","2108-42---kombamiati|KOMBAMIATI","2311-41---korolabu|KOROLABU","2211-62---labuan|LABUAN","2211-32---labunia|LABUNIA","2010-24---laikang|LAIKANG","2011-34---lalebata|LALEBATA","2012-33---lampa|LAMPA","2112-14---larompong|LAROMPONG","2210-54---lasehao|LASEHAO","2108-6162---latoddo|LATODDO","2113-62---lawangke|LAWANGKE","2113-34---leduledu|LEDULEDU","2013-34---limbong|LIMBONG","2012-14---majene|MAJENE","2012-64---makale|MAKALE","2211-34---maligano|MALIGANO","2113-33---malili|MALILI","2012-44---malunda|MALUNDA","2013-22---mamasa|MAMASA","2013-21---mambi|MAMBI","2013-14---mamuju|MAMUJU","2113-52---mangkutana|MANGKUTANA","2213-41---margamulya|MARGAMULYA","2014-52---marthasari|MARTHASARI","2113-14---masamba|MASAMBA","2113-61---matano|MATANO","2210-64---mataompana|MATAOMPANA","2211-33---napabalano|NAPABALANO","2112-44---padangsappa|PADANGSAPPA","2113-11---palopo|PALOPO","2011-31---pangkajene|PANGKAJENE","2013-51---papalang|PAPALANG","2108-44---parang|PARANG","2011-63---parepare|PAREPARE","2012-24---paria|PARIA","2014-54---pasangkayu|PASANGKAYU","2012-31---pinrang|PINRANG","2113-53---pendolo|PENDOLO","2111-44---peneki|PENEKI","2012-52---polewali|POLEWALI","2211-31---raha|RAHA","2013-32---rantepao|RANTEPAO","2213-11---rauta|RAUTA","2113-13---sabbang|SABBANG","2113-54---salindu|SALINDU","2010-61---sapaya|SAPAYA","2011-33---segeri|SEGERI","2111-43---sengkang|SENGKANG","2012-32---sidenreng|SIDENRENG","2012-54---sumarorong|SUMARORONG","2013-54---tabolang|TABOLANG","2111-13---taccipi|TACCIPI","2010-52---takalar|TAKALAR","2110-14---tanahberu|TANAHBERU","2013-64---tanete|TANETE","2013-63---tanete-karisak|TANETE KARISAK","2013-12---tapalang|TAPALANG","2113-32---tapara-masapi|TAPARA MASAPI","2113-31---tolala|TOLALA","2111-42---tokaseng|TOKASENG","2012-53---tubbi|TUBBI","2010-54---ujungpandang|UJUNGPANDANG","2210-63---wakuru|WAKURU","2311-13---waodeburi|WAODEBURI","2111-14---watampone|WATAMPONE","2011-62---watansoppeng|WATANSOPPENG","2015-3122---watatu|WATATU","2012-5123---wonomulyo|WONOMULYO","2113-24---wotu|WOTU"]},
+  {n:'Theses',b:'theses/',i:["caldwell-1988|Caldwell 1988","chamsi-pasha|Chamsi-Pasha 2010","misol-2103|Do 2013","druce-1999-2|Druce 1999 (2)","jukes-2006|Jukes 2006","harvey-1974|Harvey 1974","hasanuddin-2015|Hasanuddin 2015","hopley-1999|Hopley 1999","lineton-1975|Lineton 1975","maarif|Maarif 2012","mills-1975|Mills 1975","nurul-ilmi-idrus|Nurul Ilmi Idrus 2016","pasqua-1995|Pasqua 1995","rahilah-omar-2005|Rahilah Omar 2005","retter-1997|Retter 1997","velthoen-2002|Velthoen 2002","widiya-nayati-2005|Widya Nayati 2005","zainal-abidin-1979|Zainal Abidin 1979"]},
+  {n:'Theses: Bulbeck 1992',b:'theses/bulbeck-1992/',i:["bulbeck-1992-summary|Summary","bulbeck_phd_front_pages|Front pages","bulbeck_phd_chapter_1|Chapter 1","bulbeck_phd_chapter_2|Chapter 2","bulbeck_phd_chapter_3_part_|Chapter 3 (Part 1 dan 2)","bulbeck_phd_chapter_4_part_|Chapter 4 (Part 1 dan 2)","bulbeck_phd_chapter_5|Chapter 5","bulbeck_phd_chapter_6|Chapter 6","bulbeck_phd_chapter_7|Chapter 7","bulbeck_phd_chapter_8|Chapter 8","bulbeck_phd_chapter_9|Chapter 9","bulbeck_phd_chapter_10|Chapter 10","bulbeck_phd_chapter_11|Chapter 11","bulbeck_phd_chapter_12|Chapter 12","bulbeck_phd_chapter_13|Chapter 13","bulbeck_phd_references|References","bulbeck_phd_appendix_a|Appendix A","bulbeck_phd_appendix_b|Appendix B","bulbeck_phd_appendix_c|Appendix C","bulbeck_phd_appendix_d|Appendix D","bulbeck_phd_appendix_e|Appendix E","bulbeck_phd_appendix_f|Appendix F","bulbeck_phd_appendix_g|Appendix G"]},
+  {n:'Indonesian (terjemahan)',b:'terjemahan/',i:["muthalib-2002|Abdul Muthalib 2002","aditjondo-nd|Aditjondo n.d.","bulbeck--caldwell-2008|Bulbeck & Caldwell 2008","negeri-besi|Bulbeck & Caldwell 2000","caldwell-2014-2|Caldwell 2014","caldwell-2008|Caldwell 2008","caldwell-2003|Caldwell 2003","kuasa|Caldwell 1995","caldwell-1991|Caldwell 1991","caldwell--bougas-2004|Caldwell & Bougas 2004","caldwell--lillie-2004|Caldwell & Lillie 2004","tiga-benda-perunggu|Caldwell & Nur 2006","caldwell--wellen-2017|Caldwell & Wellen 2017","caldwell-wellen-2016|Caldwell & Wellen 2016","chabot-2018|Chabot 2018","05-satu-rakyat-dua-penguasa|Cummings 1999","koolhof-1997|Koolhof 1997","henley-and-caldwell-2019|Henley and Caldwell 2019","raja-dan-perjanjian|Henley & Caldwell 2008","catatan|Macknight 2007","macknight-1983|Macknight 1983","macknight--caldwell-2001|Macknight & Caldwell 2001","pelras-2002|Pelras 2002","suryatman-et-al-2016|Suryatman et al. 2016","tang-2000|Tang 2000","yamaguchi-2002b|Yamaguchi 2002b","yamaguchi-2002a|Yamaguchi 2002a","yamaguchi-2001|Yamaguchi 2001"]}
+  ];
+
+  S.forEach(function(s){
+    s.items=s.i.map(function(x){
+      var p=x.split('|');
+      return{title:p[1],url:ROOT+s.b+p[0]+'.pdf',path:'oxis.org/'+s.b+p[0]+'.pdf',on:false,bad:false};
+    });
+  });
+
+  var stopped=false,busy=false;
+  function status(m,err){var s=$('status');s.textContent=m;s.className=err?'err':''}
+  function prog(f){$('pb').style.width=Math.max(0,Math.min(1,f))*100+'%'}
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function all(){var a=[];S.forEach(function(s){a=a.concat(s.items)});return a}
+  function chosen(){return all().filter(function(f){return f.on})}
+  function wrap(u){
+    var p=$('proxy').value.trim();
+    if(!p)return u;
+    return p.indexOf('{url}')>-1?p.replace('{url}',encodeURIComponent(u)):p+encodeURIComponent(u);
+  }
+  if(/^https?:$/.test(location.protocol))$('proxy').value='/api/proxy?url={url}';
+
+  /* ----- tampilan ----- */
+  var secEls=[];
+  function build(){
+    var box=$('list');box.textContent='';secEls=[];
+    S.forEach(function(s){
+      var d=document.createElement('details'),sm=document.createElement('summary'),cb=document.createElement('input'),nm=document.createElement('span'),ct=document.createElement('span'),body=document.createElement('div');
+      cb.type='checkbox';cb.setAttribute('aria-label','Pilih semua di '+s.n);
+      nm.textContent=s.n;ct.className='cnt';
+      sm.appendChild(cb);sm.appendChild(nm);sm.appendChild(ct);d.appendChild(sm);
+      body.className='body';
+      var tools=document.createElement('div');tools.className='btns';tools.style.marginBottom='6px';
+      var z=document.createElement('button');z.type='button';z.className='small';z.textContent='Unduh ZIP bagian ini';
+      z.onclick=function(){zipRun(s.items.slice(),slug(s.n))};
+      tools.appendChild(z);body.appendChild(tools);
+      var rows=[];
+      s.items.forEach(function(f){
+        var r=document.createElement('label'),c=document.createElement('input'),a=document.createElement('a');
+        r.className='row';c.type='checkbox';
+        c.onchange=function(){f.on=c.checked;refresh()};
+        a.href=f.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=f.title;
+        a.onclick=function(e){e.stopPropagation()};
+        r.appendChild(c);r.appendChild(a);body.appendChild(r);
+        rows.push({f:f,r:r,c:c});
+      });
+      d.appendChild(body);box.appendChild(d);
+      cb.onclick=function(e){e.stopPropagation()};
+      cb.onchange=function(){s.items.forEach(function(f){f.on=cb.checked});refresh()};
+      secEls.push({s:s,cb:cb,ct:ct,rows:rows});
+    });
+    refresh();
+  }
+  function refresh(){
+    secEls.forEach(function(e){
+      var n=0;
+      e.rows.forEach(function(x){x.c.checked=x.f.on;x.r.className='row'+(x.f.bad?' bad':'');if(x.f.on)n++});
+      var t=e.s.items.length;
+      e.cb.checked=n===t;e.cb.indeterminate=n>0&&n<t;
+      e.ct.textContent=(n?n+'/':'')+t+' file';
+    });
+    var c=chosen().length;
+    $('sel').textContent=c?c+' file dipilih (dari '+all().length+')':'Belum ada file dipilih ('+all().length+' file tersedia)';
+    $('zipSel').textContent='Unduh ZIP'+(c?' ('+c+')':'');
+    $('zipSel').disabled=busy||!c;$('copySel').disabled=!c;
+  }
+  function slug(t){return 'oxis-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+
+  /* ----- ZIP tanpa kompresi ----- */
+  var CRC=(function(){var t=[],n,k,c;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+  function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+  function newZip(){
+    var parts=[],cd=[],off=0,count=0,enc=new TextEncoder(),d=new Date();
+    var dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+    return{
+      count:function(){return count},
+      size:function(){return off},
+      add:function(name,data){
+        var nb=enc.encode(name),crc=crc32(data),n=data.length,h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
+        h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+        h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);
+        h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+        c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+        c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);
+        c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+        parts.push(new Uint8Array(h.buffer),nb,data);cd.push(new Uint8Array(c.buffer),nb);
+        off+=30+nb.length+n;count++;
+      },
+      finish:function(){
+        var sz=0,e=new DataView(new ArrayBuffer(22));
+        cd.forEach(function(x){sz+=x.length});
+        e.setUint32(0,0x06054b50,true);e.setUint16(8,count,true);e.setUint16(10,count,true);e.setUint32(12,sz,true);e.setUint32(16,off,true);
+        return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/zip'});
+      }
+    };
+  }
+  function saveBlob(name,blob){
+    var a=document.createElement('a'),u=URL.createObjectURL(blob);
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},60000);
+  }
+  async function getBuf(u,maxB){
+    var r=await fetch(wrap(u));
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var cl=parseInt(r.headers.get('content-length'),10);
+    if(cl&&cl>maxB)throw new Error('melebihi batas ukuran');
+    var b=await r.arrayBuffer();
+    if(b.byteLength>maxB)throw new Error('melebihi batas ukuran');
+    return new Uint8Array(b);
+  }
+  function setBusy(b){
+    busy=b;$('stop').disabled=!b;
+    Array.prototype.forEach.call(document.querySelectorAll('button.small,#zipSel'),function(x){x.disabled=b});
+    if(!b)refresh();
+  }
+
+  async function zipRun(list,name){
+    if(busy||!list.length)return;
+    var maxB=Math.max(1,parseFloat($('size').value)||100)*1048576,ZIPMAX=250*1048576;
+    var zip=newZip(),part=1,ok=0,done=0,next=0,saved=0,fail=[],okSet=[];
+    stopped=false;setBusy(true);prog(0);
+    list.forEach(function(f){f.bad=false});
+    function flush(last){
+      if(!zip.count())return;
+      saveBlob(name+((part===1&&last)?'':'-'+part)+'.zip',zip.finish());
+      saved++;part++;zip=newZip();
+    }
+    async function worker(){
+      while(!stopped){
+        var i=next++;if(i>=list.length)return;
+        var f=list[i];
+        try{
+          var data=await getBuf(f.url,maxB);
+          if(zip.size()+data.length>ZIPMAX&&zip.count()){flush(false);await sleep(400)}
+          zip.add(f.path,data);ok++;okSet.push(f);
+        }catch(e){f.bad=true;fail.push({f:f,why:e.message})}
+        done++;await sleep(150);
+        status('Mengunduh '+done+' dari '+list.length+' ('+ok+' berhasil, '+fail.length+' gagal)...');
+        prog(done/list.length);
+      }
+    }
+    await Promise.all([worker(),worker(),worker()]);
+    flush(true);
+    okSet.forEach(function(f){f.on=false});
+    setBusy(false);
+    var msg=(stopped?'Dihentikan. ':'Selesai. ')+ok+' file berhasil'+(fail.length?', '+fail.length+' gagal':'')+(saved?' ('+saved+' ZIP disimpan).':'.');
+    if(fail.length){
+      msg+=' Yang gagal tetap dicentang dan berwarna merah, jadi bisa dicoba lagi. Contoh: '+fail[0].f.title+' ('+fail[0].why+'). Galat "Failed to fetch" berarti proxy belum terisi atau tidak aktif.';
+    }
+    status(msg,!ok);
+  }
+
+  /* ----- tombol global ----- */
+  $('zipSel').onclick=function(){
+    var c=chosen(),one=S.filter(function(s){return s.items.some(function(f){return f.on})});
+    zipRun(c,one.length===1?slug(one[0].n):'oxis-pilihan');
+  };
+  $('stop').onclick=function(){stopped=true;status('Menghentikan...')};
+  $('all').onclick=function(){all().forEach(function(f){f.on=true});refresh()};
+  $('none').onclick=function(){all().forEach(function(f){f.on=false});refresh()};
+  $('copySel').onclick=function(){
+    var b=$('copySel'),t=chosen().map(function(f){return f.url}).join('\n'),raw=$('raw');
+    function show(){raw.hidden=false;raw.value=t;raw.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}return ok}
+    function done(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin tautan'},1800)}
+    function manual(){b.textContent='Salin manual dari kotak';setTimeout(function(){b.textContent='Salin tautan'},3000)}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){show()?done():manual()});
+    else show()?done():manual();
+  };
+
+  build();
+})();
+</script>
+</body>
+</html>
