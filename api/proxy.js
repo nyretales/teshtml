@@ -47,5 +47,8 @@ export default async function handler(req) {
   const h = new Headers();
   h.set('content-type', res.headers.get('content-type') || 'application/octet-stream');
   h.set('cache-control', 'no-store');
+  h.set('x-final-url', u.href);
+  const len = res.headers.get('content-length');
+  if (len && !res.headers.get('content-encoding')) h.set('content-length', len);
   return new Response(res.body, { status: res.status, headers: h });
 }
