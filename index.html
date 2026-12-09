@@ -57,7 +57,7 @@ summary{cursor:pointer;font-weight:600}
   <div class="panel">
     <div class="field">
       <label for="site">Alamat situs</label>
-      <input type="text" id="site" inputmode="url" placeholder="https://namablog.blogspot.com" value="https://oxis.org" autocomplete="off" spellcheck="false">
+      <input type="text" id="site" inputmode="url" placeholder="https://namablog.blogspot.com" value="https://oxis.org/downloads/" autocomplete="off" spellcheck="false">
     </div>
     <div class="two">
       <div class="field">
@@ -106,7 +106,7 @@ summary{cursor:pointer;font-weight:600}
       <div class="field"><label for="ffiles">Maks file</label><input type="number" id="ffiles" value="500" min="1" max="5000"></div>
       <div class="field"><label for="fsize">Maks ukuran per file (MB)</label><input type="number" id="fsize" value="50" min="1" max="500"></div>
     </div>
-    <div class="field"><div class="chk"><label><input type="checkbox" id="fsubs"> Sertakan subdomain dan domain turunan (mis. files.situs.org)</label></div></div>
+    <div class="field"><div class="chk"><label><input type="checkbox" id="fdir" checked> Batasi ke folder pada alamat di atas (mis. hanya /downloads/)</label><label><input type="checkbox" id="fsubs"> Sertakan subdomain dan domain turunan</label></div></div>
     <div class="btns">
       <button type="button" class="primary" id="fFind">Cari file</button>
       <button type="button" id="fStop" disabled>Hentikan</button>
@@ -473,7 +473,15 @@ summary{cursor:pointer;font-weight:600}
     return u.hostname+'/'+segs.join('/');
   }
 
-  async function crawlFiles(origin,maxPages,maxFiles,subs){
+  async function getPage(u){
+    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
+    var w=wrap(u),r=await fetch(w);
+    if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e}
+    return{text:await r.text(),url:r.headers.get('x-final-url')||(w===u?r.url:u)};
+  }
+
+  async function crawlFiles(startUrl,prefix,restrict,maxPages,maxFiles,subs){
+    var origin=new URL(startUrl).origin;
     var base=new URL(origin).hostname.replace(/^www\./,''),want=wanted();
     var queue=[],seen={},found={},list=[],pages=0,active=0,okPages=0,firstErr='';
     function hostOk(h){h=h.replace(/^www\./,'');return h===base||(subs&&h.slice(-base.length-1)==='.'+base)}
@@ -484,6 +492,7 @@ summary{cursor:pointer;font-weight:600}
       var u;try{u=new URL(raw,from)}catch(e){return}
       if(u.protocol!=='http:'&&u.protocol!=='https:')return;
       if(!hostOk(u.hostname))return;
+      if(restrict&&u.pathname.indexOf(prefix)!==0)return;
       u.hash='';
       var href=u.href,m=/\.([a-z0-9]{1,6})$/i.exec(u.pathname),ext=m?m[1].toLowerCase():'',c=catOf(ext);
       if(c==='page'){
@@ -504,7 +513,7 @@ summary{cursor:pointer;font-weight:600}
         el.getAttribute('srcset').split(',').forEach(function(x){add(x.trim().split(/\s+/)[0],baseUrl)});
       });
     }
-    var start=origin+'/';seen[start]=1;queue.push(start);
+    var start=startUrl;seen[start]=1;queue.push(start);
     try{
       fstatus('Membaca sitemap...');
       var top=await locs(origin+'/sitemap.xml'),ls=top.list;
@@ -520,7 +529,7 @@ summary{cursor:pointer;font-weight:600}
         var u=queue.shift();
         if(!u){if(!active)return;await sleep(150);continue}
         active++;pages++;
-        try{scan(await getText(u),u);okPages++}catch(e){if(!firstErr)firstErr=e.message}
+        try{var pg=await getPage(u);scan(pg.text,pg.url);okPages++}catch(e){if(!firstErr)firstErr=e.message}
         active--;
         fstatus('Menelusuri halaman '+pages+' (antrean '+queue.length+'), '+list.length+' file ditemukan...');
         fprog(Math.min(0.95,pages/Math.max(1,Math.min(maxPages,pages+queue.length))));
@@ -608,11 +617,15 @@ summary{cursor:pointer;font-weight:600}
     if(!/^https?:\/\//i.test(site)){fstatus('Alamat situs harus diawali http:// atau https://',true);return}
     try{origin=new URL(site).origin}catch(e){fstatus('Alamat situs tidak valid.',true);return}
     if(location.protocol==='https:'&&origin.indexOf('http://')===0)origin='https://'+origin.slice(7);
+    var su=new URL(site);su.hash='';su.search='';
+    su.pathname=su.pathname.replace(/[.\u2026]+$/,'');
+    if(!/\.[a-z0-9]{1,6}$/i.test(su.pathname)&&su.pathname.slice(-1)!=='/')su.pathname+='/';
+    var startUrl=origin+su.pathname,prefix=su.pathname.replace(/[^\/]*$/,'')||'/';
     if(!Object.keys(wanted()).length){fstatus('Pilih minimal satu jenis file.',true);return}
     var mp=Math.max(1,Math.min(2000,parseInt($('fpages').value,10)||100)),mf=Math.max(1,Math.min(5000,parseInt($('ffiles').value,10)||500));
     fStopped=false;files=[];$('fRes').hidden=true;fbusy(true);fprog(0);
     try{
-      var r=await crawlFiles(origin,mp,mf,$('fsubs').checked);
+      var r=await crawlFiles(startUrl,prefix,$('fdir').checked,mp,mf,$('fsubs').checked);
       files=r.list;
       fprog(1);
       if(!files.length){fstatus('Tidak ada file yang cocok ditemukan di '+r.pages+' halaman.',true)}
@@ -641,7 +654,7 @@ summary{cursor:pointer;font-weight:600}
           if(zip.size()+data.length>ZIPMAX&&zip.count()){flush(false);await sleep(400)}
           zip.add(uniq(used,f.path),data);ok++;
         }catch(e){fail.push({f:f,why:e.message})}
-        done++;
+        done++;await sleep(150);
         fstatus('Mengunduh '+done+' dari '+sel.length+' ('+ok+' berhasil, '+fail.length+' gagal)...');
         fprog(done/sel.length);
       }
