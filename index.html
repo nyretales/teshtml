@@ -1,706 +1,1015 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pengambil Semua Artikel</title>
-<style>
-:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1b18;--mute:#6a655c;--line:#dcd7cc;--accent:#8a3b12;--accent-ink:#fff;--bar:#e8e2d4;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120f;--panel:#1d1a16;--ink:#ece7dd;--mute:#a39c8e;--line:#332f28;--accent:#e08a5a;--accent-ink:#1a0e06;--bar:#2b2620}}
-:root[data-theme="dark"]{--bg:#14120f;--panel:#1d1a16;--ink:#ece7dd;--mute:#a39c8e;--line:#332f28;--accent:#e08a5a;--accent-ink:#1a0e06;--bar:#2b2620}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
-h1{font:700 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 4px}
-h2{font-size:1rem;margin:0}
-.sub{color:var(--mute);margin:0 0 20px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
-input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
-input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px}
-button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
-button:disabled{opacity:.5;cursor:default}
-.field{margin-bottom:12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:520px){.two{grid-template-columns:1fr}}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-.note{color:var(--mute);font-size:.85rem;margin:8px 0 0}
-#status{margin:12px 0 0;color:var(--mute);font-size:.9rem}
-#status.err{color:#b3261e}
-@media (prefers-color-scheme:dark){#status.err{color:#ff8a80}}
-.prog{height:6px;background:var(--bar);border-radius:3px;overflow:hidden;margin-top:10px}
-.prog>div{height:100%;width:0;background:var(--accent);transition:width .2s}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-details{border-top:1px solid var(--line);padding:8px 0}
-summary{cursor:pointer;font-weight:600}
-.meta{color:var(--mute);font-size:.8rem;font-weight:400}
-.meta a{color:var(--accent)}
-.txt{white-space:pre-wrap;font:1rem/1.7 Georgia,"Times New Roman",serif;max-width:70ch;margin:10px 0 4px}
-[hidden]{display:none!important}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-@media (max-width:520px){.three{grid-template-columns:1fr}}
-.chk{display:flex;flex-wrap:wrap;gap:6px 16px}
-.chk label,.frow{display:flex;align-items:flex-start;gap:8px;font-weight:400;font-size:.9rem;margin:0}
-.chk input,.frow input{width:auto;margin-top:3px;flex:none}
-.flist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:10px;background:var(--bg)}
-.frow{font-size:.8rem;padding:4px 0;word-break:break-all}
-.frow small{color:var(--mute)}
-</style>
-</head>
-<body>
-<main>
-  <h1>Pengambil Semua Artikel</h1>
-  <p class="sub">Kumpulkan seluruh artikel dari satu blog, lalu unduh sebagai satu file teks.</p>
+  <!-- Konfigurasi viewport & karakter agar responsif di semua perangkat -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penerjemah Artikel & File ke Bahasa Indonesia</title>
 
-  <div class="panel">
-    <div class="field">
-      <label for="site">Alamat situs</label>
-      <input type="text" id="site" inputmode="url" placeholder="https://namablog.blogspot.com" value="https://oxis.org/downloads/" autocomplete="off" spellcheck="false">
-    </div>
-    <div class="two">
-      <div class="field">
-        <label for="method">Metode</label>
-        <select id="method">
-          <option value="auto">Otomatis (coba berurutan)</option>
-          <option value="blogger">Feed Blogger</option>
-          <option value="wp">API WordPress</option>
-          <option value="sitemap">Sitemap</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="max">Maksimal artikel</label>
-        <input type="number" id="max" value="200" min="1" max="5000">
-      </div>
-    </div>
-    <div class="field">
-      <label for="proxy">Proxy CORS (opsional)</label>
-      <input type="text" id="proxy" placeholder="https://contoh-proxy/?url={url}" autocomplete="off" spellcheck="false">
-      <p class="note">Isi jika browser menolak akses langsung. Di Vercel, <code>/api/proxy?url={url}</code> memakai fungsi proxy milikmu sendiri (folder api). Kosongkan untuk akses langsung.</p>
-    </div>
-    <div class="btns">
-      <button type="button" class="primary" id="go">Mulai ambil</button>
-      <button type="button" id="stop" disabled>Hentikan</button>
-    </div>
-    <div class="prog" aria-hidden="true"><div id="pb"></div></div>
-    <p id="status" role="status"></p>
-  </div>
+  <!-- Memuat Tailwind CSS untuk tata letak responsif dan estetika modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-  <div class="panel" id="filePanel">
-    <h2>Unduh semua file dari situs</h2>
-    <p class="note" style="margin:4px 0 12px">Menelusuri halaman situs pada kolom "Alamat situs" di atas, mengumpulkan tautan file, lalu mengunduhnya sebagai ZIP.</p>
-    <div class="field">
-      <label>Jenis file</label>
-      <div class="chk">
-        <label><input type="checkbox" data-cat="doc" checked> Dokumen (pdf, doc, xls, ppt, txt...)</label>
-        <label><input type="checkbox" data-cat="img" checked> Gambar</label>
-        <label><input type="checkbox" data-cat="arc" checked> Arsip (zip, rar, 7z...)</label>
-        <label><input type="checkbox" data-cat="med" checked> Audio &amp; video</label>
-        <label><input type="checkbox" data-cat="cod"> Kode, data &amp; font (js, css, json, xml...)</label>
-        <label><input type="checkbox" data-cat="oth" checked> Ekstensi lain</label>
-      </div>
-    </div>
-    <div class="three">
-      <div class="field"><label for="fpages">Maks halaman ditelusuri</label><input type="number" id="fpages" value="100" min="1" max="2000"></div>
-      <div class="field"><label for="ffiles">Maks file</label><input type="number" id="ffiles" value="500" min="1" max="5000"></div>
-      <div class="field"><label for="fsize">Maks ukuran per file (MB)</label><input type="number" id="fsize" value="50" min="1" max="500"></div>
-    </div>
-    <div class="field"><div class="chk"><label><input type="checkbox" id="fdir" checked> Batasi ke folder pada alamat di atas (mis. hanya /downloads/)</label><label><input type="checkbox" id="fsubs"> Sertakan subdomain dan domain turunan</label></div></div>
-    <div class="btns">
-      <button type="button" class="primary" id="fFind">Cari file</button>
-      <button type="button" id="fStop" disabled>Hentikan</button>
-    </div>
-    <div class="prog" aria-hidden="true"><div id="fpb"></div></div>
-    <p id="fstatus" role="status" style="margin:12px 0 0;color:var(--mute);font-size:.9rem"></p>
-    <div id="fRes" hidden style="margin-top:12px">
-      <h2 id="fSummary" style="margin-bottom:10px"></h2>
-      <div class="btns">
-        <button type="button" class="primary" id="fZip">Unduh ZIP</button>
-        <button type="button" id="fEach">Unduh satu per satu</button>
-        <button type="button" id="fCopy">Salin tautan</button>
-        <button type="button" id="fAll">Pilih semua</button>
-        <button type="button" id="fNone">Kosongkan</button>
-      </div>
-      <p class="note">Browser hanya bisa membaca file dari situs lain jika situs itu mengizinkan (CORS). Kalau banyak yang gagal, isi Proxy CORS di atas. ZIP dipecah otomatis tiap sekitar 250 MB.</p>
-      <div class="flist" id="fList"></div>
-    </div>
-  </div>
+  <!-- Memuat PDF.js untuk ekstraksi teks file PDF secara opsional di sisi klien -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-  <div class="panel" id="resPanel" hidden>
-    <div class="bar">
-      <h2 id="summary"></h2>
-      <div class="btns">
-        <button type="button" id="dlTxt">Unduh .txt</button>
-        <button type="button" id="dlMd">Unduh .md</button>
-        <button type="button" id="dlJson">Unduh .json</button>
-      </div>
-    </div>
-    <div class="btns" style="margin-bottom:10px">
-      <select id="fmt" aria-label="Format" style="width:auto"><option value="md">.md</option><option value="txt">.txt</option><option value="json">.json</option></select>
-      <button type="button" id="cpAll">Salin semua</button>
-      <button type="button" id="cpParts">Salin per bagian</button>
-      <button type="button" id="shAll" hidden>Bagikan file</button>
-      <button type="button" id="shText">Tampilkan teks</button>
-    </div>
-    <div id="parts" hidden style="margin-bottom:10px">
-      <p class="note" id="partsNote" style="margin:0 0 8px"></p>
-      <div class="btns" id="partsBtns"></div>
-    </div>
-    <textarea id="raw" hidden readonly aria-label="Teks hasil" style="width:100%;min-height:220px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:.85rem/1.5 ui-monospace,Menlo,Consolas,monospace;margin-bottom:10px"></textarea>
-    <p class="note" style="margin:0 0 6px">Kalau tombol unduh tidak bekerja (misalnya di editor HTML di HP), pakai Salin semua, Bagikan file, atau Tampilkan teks.</p>
-    <div id="list"></div>
-  </div>
-</main>
+  <!-- Memuat Google Font Inter untuk keterbacaan optimal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-<script>
-(function(){
-  var $=function(i){return document.getElementById(i)};
-  var BLOCK=/^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE|PRE|TR|SECTION|ARTICLE|TABLE|FIGURE|FIGCAPTION|HR)$/;
-  var JUNK='script,style,noscript,nav,footer,header,aside,form,iframe,svg,button,select,.post-footer,.comments,#comments,.sharing,.share-buttons,.related-posts,.widget,.sidebar,.blog-pager';
-  var CANDS=['.post-body','.entry-content','.post-content','.article-body','[itemprop=articleBody]','article','main','#content'];
-  var items=[],stopped=false,running=false;
-  if(/^https?:$/.test(location.protocol)&&!$('proxy').value)$('proxy').value='/api/proxy?url={url}';
-
-  function status(m,err){var s=$('status');s.textContent=m;s.className=err?'err':''}
-  function progress(f){$('pb').style.width=Math.max(0,Math.min(1,f))*100+'%'}
-  function wrap(u){
-    var p=$('proxy').value.trim();
-    if(!p)return u;
-    return p.indexOf('{url}')>-1?p.replace('{url}',encodeURIComponent(u)):p+encodeURIComponent(u);
-  }
-  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-  function limit(){return Math.max(1,Math.min(5000,parseInt($('max').value,10)||200))}
-
-  function toText(node){
-    var out='';
-    (function walk(n){
-      if(n.nodeType===3){out+=n.nodeValue.replace(/\s+/g,' ');return}
-      if(n.nodeType!==1)return;
-      if(n.tagName==='BR'){out+='\n';return}
-      var b=BLOCK.test(n.tagName);
-      if(b)out+='\n\n';
-      Array.prototype.forEach.call(n.childNodes,walk);
-      if(b)out+='\n\n';
-    })(node);
-    return out.replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-  }
-  function htmlToText(html){
-    var d=new DOMParser().parseFromString(html||'','text/html');
-    Array.prototype.forEach.call(d.querySelectorAll('script,style,noscript'),function(e){e.remove()});
-    return toText(d.body);
-  }
-  function plain(html){return new DOMParser().parseFromString(html||'','text/html').body.textContent.replace(/\s+/g,' ').trim()}
-
-  function extractPage(html){
-    var doc=new DOMParser().parseFromString(html,'text/html');
-    var t=(doc.querySelector('h1.post-title,h3.post-title,h1.entry-title,h1')||doc.querySelector('title')||{}).textContent||'';
-    Array.prototype.forEach.call(doc.querySelectorAll(JUNK),function(e){e.remove()});
-    var best=null,i;
-    for(i=0;i<CANDS.length;i++){var el=doc.querySelector(CANDS[i]);if(el&&el.textContent.trim().length>200){best=el;break}}
-    if(!best){
-      var max=0;
-      Array.prototype.forEach.call(doc.querySelectorAll('div,section,td'),function(el){
-        var len=0;Array.prototype.forEach.call(el.children,function(c){if(c.tagName==='P')len+=c.textContent.length});
-        if(len>max){max=len;best=el}
-      });
-    }
-    return{title:t.replace(/\s+/g,' ').trim(),text:toText(best||doc.body)};
-  }
-
-  async function getText(u){
-    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
-    var r=await fetch(wrap(u));
-    if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e}
-    return r.text();
-  }
-
-  function jsonp(url){
-    return new Promise(function(res,rej){
-      var cb='_bl'+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement('script');
-      function done(){clearTimeout(t);delete window[cb];sc.remove()}
-      var t=setTimeout(function(){done();rej(new Error('waktu habis'))},25000);
-      window[cb]=function(d){done();res(d)};
-      sc.onerror=function(){done();rej(new Error('Failed to load feed'))};
-      sc.src=url+'&alt=json-in-script&callback='+cb;
-      document.head.appendChild(sc);
-    });
-  }
-
-  /* --- Metode 1: feed Blogger --- */
-  async function viaBlogger(origin,max){
-    var start=1,out=[];
-    while(!stopped&&out.length<max){
-      var fu=origin+'/feeds/posts/default?max-results=150&start-index='+start,d;
-      try{d=JSON.parse(await getText(fu+'&alt=json'))}catch(e){d=await jsonp(fu)}
-      var es=(d.feed&&d.feed.entry)||[];
-      if(!es.length)break;
-      var total=parseInt(d.feed.openSearch$totalResults&&d.feed.openSearch$totalResults.$t,10)||0;
-      es.forEach(function(e){
-        if(out.length>=max)return;
-        var link=(e.link||[]).filter(function(l){return l.rel==='alternate'})[0];
-        out.push({title:e.title.$t,url:link?link.href:'',date:e.published?e.published.$t.slice(0,10):'',
-          text:htmlToText(e.content?e.content.$t:(e.summary?e.summary.$t:''))});
-      });
-      start+=es.length;
-      status('Feed Blogger: '+out.length+(total?' dari '+total:'')+' artikel...');
-      progress(total?out.length/Math.min(total,max):0.5);
-      if(total&&start>total)break;
-    }
-    return out;
-  }
-
-  /* --- Metode 2: API WordPress --- */
-  async function viaWP(origin,max){
-    var out=[],p=1;
-    while(!stopped&&out.length<max){
-      var arr;
-      try{arr=JSON.parse(await getText(origin+'/wp-json/wp/v2/posts?per_page=100&page='+p+'&_fields=title,link,date,content'))}
-      catch(e){if(p>1&&e.status===400)break;throw e}
-      if(!arr.length)break;
-      arr.forEach(function(a){
-        if(out.length>=max)return;
-        out.push({title:plain(a.title&&a.title.rendered),url:a.link,date:(a.date||'').slice(0,10),text:htmlToText(a.content&&a.content.rendered)});
-      });
-      status('API WordPress: '+out.length+' artikel...');
-      progress(Math.min(0.9,out.length/max));
-      p++;
-    }
-    return out;
-  }
-
-  /* --- Metode 3: sitemap + ambil tiap halaman --- */
-  async function locs(u){
-    var x=new DOMParser().parseFromString(await getText(u),'text/xml');
-    var isIndex=!!x.querySelector('sitemapindex');
-    var l=Array.prototype.map.call(x.querySelectorAll('loc'),function(n){return n.textContent.trim()});
-    return{isIndex:isIndex,list:l};
-  }
-  async function viaSitemap(origin,max){
-    var top=await locs(origin+'/sitemap.xml'),urls=[];
-    if(top.isIndex){
-      var subs=top.list.slice(0,30);
-      for(var i=0;i<subs.length&&!stopped&&urls.length<max;i++){
-        status('Membaca sitemap '+(i+1)+' dari '+subs.length+'...');
-        try{urls=urls.concat((await locs(subs[i])).list)}catch(e){}
-      }
-    }else urls=top.list;
-    urls=urls.filter(function(u,i){return urls.indexOf(u)===i&&!/\.(jpe?g|png|gif|webp|pdf|xml)(\?|$)/i.test(u)}).slice(0,max);
-    if(!urls.length)return[];
-    var out=[],next=0,done=0;
-    async function worker(){
-      while(!stopped){
-        var i=next++;if(i>=urls.length)return;
-        try{
-          var r=extractPage(await getText(urls[i]));
-          if(r.text.length>100)out.push({title:r.title,url:urls[i],date:'',text:r.text});
-        }catch(e){}
-        done++;
-        status('Mengambil halaman '+done+' dari '+urls.length+'...');
-        progress(done/urls.length);
-        await sleep(300);
-      }
-    }
-    await Promise.all([worker(),worker(),worker()]);
-    return out;
-  }
-
-  var METHODS={blogger:viaBlogger,wp:viaWP,sitemap:viaSitemap};
-  var NAMES={blogger:'feed Blogger',wp:'API WordPress',sitemap:'sitemap'};
-
-  async function run(){
-    if(running)return;
-    var site=$('site').value.trim();
-    if(!/^https?:\/\//i.test(site)){status('Alamat situs harus diawali http:// atau https://',true);return}
-    var origin;
-    try{origin=new URL(site).origin}catch(e){status('Alamat situs tidak valid.',true);return}
-    if(location.protocol==='https:'&&origin.indexOf('http://')===0)origin='https://'+origin.slice(7);
-    running=true;stopped=false;items=[];
-    $('go').disabled=true;$('stop').disabled=false;$('resPanel').hidden=true;progress(0);
-    var m=$('method').value,order=m==='auto'?['blogger','wp','sitemap']:[m],used='',errs=[];
-    for(var i=0;i<order.length&&!stopped;i++){
-      try{
-        var r=await METHODS[order[i]](origin,limit());
-        if(r.length){items=r;used=order[i];break}
-        errs.push(NAMES[order[i]]+': tidak ada hasil');
-      }catch(e){errs.push(NAMES[order[i]]+': '+e.message)}
-    }
-    running=false;$('go').disabled=false;$('stop').disabled=true;
-    if(!items.length){
-      status('Tidak ada artikel yang berhasil diambil ('+errs.join('; ')+'). Jika ada tulisan "Failed to fetch", browser menolak akses lintas situs: isi proxy CORS.',true);
-      return;
-    }
-    progress(1);
-    status((stopped?'Dihentikan. ':'Selesai. ')+items.length+' artikel diambil lewat '+NAMES[used]+'.');
-    render();
-  }
-
-  function render(){
-    var words=items.reduce(function(n,a){return n+a.text.split(/\s+/).length},0);
-    $('summary').textContent=items.length+' artikel, '+words.toLocaleString('id-ID')+' kata';
-    var list=$('list');list.textContent='';
-    items.forEach(function(a){
-      var d=document.createElement('details'),s=document.createElement('summary'),meta=document.createElement('div');
-      s.textContent=a.title||'(tanpa judul)';
-      meta.className='meta';
-      meta.textContent=a.date?a.date+' ':'';
-      if(/^https?:/i.test(a.url)){var l=document.createElement('a');l.href=a.url;l.target='_blank';l.rel='noopener noreferrer';l.textContent='buka asli';meta.appendChild(l)}
-      s.appendChild(document.createElement('br'));s.appendChild(meta);
-      d.appendChild(s);
-      d.addEventListener('toggle',function(){
-        if(d.open&&!d.querySelector('.txt')){var t=document.createElement('div');t.className='txt';t.textContent=a.text;d.appendChild(t)}
-      });
-      list.appendChild(d);
-    });
-    $('resPanel').hidden=false;
-  }
-
-  function save(name,type,data){
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
-    a.download=name;document.body.appendChild(a);a.click();a.remove();
-  }
-  var host=function(){try{return new URL($('site').value.trim()).hostname}catch(e){return'situs'}};
-
-  $('go').onclick=run;
-  $('stop').onclick=function(){stopped=true;status('Menghentikan...')};
-  var PART=200000;
-  var SEP={md:'\n\n---\n\n',txt:'\n\n==========\n\n'};
-  function fmtItem(f,a){
-    if(f==='md'){
-      var t='# '+(a.title||'(tanpa judul)').replace(/\s+/g,' ')+'\n\n',m=[];
-      if(a.date)m.push('Tanggal: '+a.date);
-      if(a.url)m.push('Sumber: '+a.url);
-      if(m.length)t+=m.join('  \n')+'\n\n';
-      return t+a.text;
-    }
-    return a.title+'\n'+a.url+(a.date?'\n'+a.date:'')+'\n\n'+a.text;
-  }
-  function joinItems(f,list){return f==='json'?JSON.stringify(list,null,2):list.map(function(a){return fmtItem(f,a)}).join(SEP[f])}
-  function build(f){
-    var h=host(),meta={md:['.md','text/markdown'],txt:['.txt','text/plain'],json:['.json','application/json']}[f];
-    return{name:h+'-artikel'+meta[0],type:meta[1],data:joinItems(f,items)};
-  }
-  function splitParts(f){
-    var out=[],cur=[],len=0;
-    items.forEach(function(a){
-      var l=(f==='json'?JSON.stringify(a):fmtItem(f,a)).length+10;
-      if(cur.length&&len+l>PART){out.push(cur);cur=[];len=0}
-      cur.push(a);len+=l;
-    });
-    if(cur.length)out.push(cur);
-    return out.map(function(g){return joinItems(f,g)});
-  }
-  [['dlTxt','txt'],['dlMd','md'],['dlJson','json']].forEach(function(x){
-    $(x[0]).onclick=function(){var b=build(x[1]);save(b.name,b.type,b.data)};
-  });
-
-  var raw=$('raw');
-  function showRaw(t){raw.hidden=false;raw.value=t;raw.scrollTop=0;raw.select()}
-  $('shText').onclick=function(){showRaw(build($('fmt').value).data)};
-  function copyText(t,ok,fail){
-    function fb(){
-      showRaw(t);
-      var d=false;try{d=document.execCommand('copy')}catch(e){}
-      d?ok():fail();
-    }
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
-  }
-  function showParts(why){
-    var ps=splitParts($('fmt').value),box=$('partsBtns');
-    box.textContent='';
-    $('partsNote').textContent=why+' Salin satu per satu, lalu tempel berurutan di aplikasi catatan. Kalau salah satu gagal, teksnya muncul di kotak: tekan lama dan salin manual.';
-    ps.forEach(function(t,k){
-      var b=document.createElement('button');
-      b.type='button';
-      var label='Bagian '+(k+1)+' dari '+ps.length+' ('+Math.round(t.length/1000)+' rb karakter)';
-      b.textContent=label;
-      b.onclick=function(){
-        copyText(t,function(){b.textContent='✓ '+label},function(){b.textContent='Salin manual: '+label});
-      };
-      box.appendChild(b);
-    });
-    $('parts').hidden=false;
-  }
-  $('cpParts').onclick=function(){showParts('Hasil dibagi supaya muat di clipboard.')};
-  $('fmt').onchange=function(){$('parts').hidden=true};
-  $('cpAll').onclick=function(){
-    var b=$('cpAll'),t=build($('fmt').value).data;
-    if(t.length>300000){showParts('Hasil terlalu besar untuk sekali salin (batas clipboard Android).');return}
-    copyText(t,function(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin semua'},1800)},
-      function(){b.textContent='Salin manual dari kotak';setTimeout(function(){b.textContent='Salin semua'},3000)});
-  };
-  try{
-    if(navigator.canShare&&typeof File==='function'&&navigator.canShare({files:[new File(['a'],'a.txt',{type:'text/plain'})]}))$('shAll').hidden=false;
-  }catch(e){}
-  $('shAll').onclick=function(){
-    var b=build($('fmt').value);
-    navigator.share({files:[new File([b.data],b.name,{type:b.type})]}).catch(function(e){
-      if(e&&e.name!=='AbortError')showRaw(b.data);
-    });
-  };
-
-  /* ===== Unduh semua file dari situs ===== */
-  var CATS={
-    doc:['pdf','doc','docx','xls','xlsx','ppt','pptx','odt','ods','odp','rtf','txt','csv','epub','md','tex'],
-    img:['jpg','jpeg','png','gif','webp','svg','bmp','ico','avif','tif','tiff'],
-    arc:['zip','rar','7z','tar','gz','tgz','bz2','xz','iso','dmg','exe','msi','apk'],
-    med:['mp3','wav','ogg','m4a','flac','mp4','webm','mov','avi','mkv','m4v'],
-    cod:['json','xml','js','css','map','woff','woff2','ttf','otf','sql','yaml','yml']
-  };
-  var CATNAME={doc:'dokumen',img:'gambar',arc:'arsip',med:'media',cod:'kode/data',oth:'lainnya'};
-  var PAGEEXT=['html','htm','php','asp','aspx','jsp','shtml','xhtml','cgi',''];
-  var ZIPMAX=250*1048576;
-  var files=[],fStopped=false,fBusy=false;
-
-  function fstatus(m,err){var s=$('fstatus');s.textContent=m;s.style.color=err?'#b3261e':'var(--mute)'}
-  function fprog(f){$('fpb').style.width=Math.max(0,Math.min(1,f))*100+'%'}
-  function fbusy(b){fBusy=b;['fFind','fZip','fEach'].forEach(function(i){$(i).disabled=b});$('fStop').disabled=!b}
-
-  function catOf(ext){
-    if(PAGEEXT.indexOf(ext)>-1)return'page';
-    for(var k in CATS)if(CATS[k].indexOf(ext)>-1)return k;
-    return'oth';
-  }
-  function wanted(){
-    var w={};
-    Array.prototype.forEach.call(document.querySelectorAll('#filePanel [data-cat]'),function(c){if(c.checked)w[c.getAttribute('data-cat')]=1});
-    return w;
-  }
-  function safePath(u){
-    var p=u.pathname;try{p=decodeURIComponent(p)}catch(e){}
-    var segs=p.split('/').map(function(x){return x.replace(/[\\:*?"<>|\x00-\x1f]/g,'_').trim()}).filter(function(x){return x&&x!=='.'&&x!=='..'});
-    return u.hostname+'/'+segs.join('/');
-  }
-
-  async function getPage(u){
-    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
-    var w=wrap(u),r=await fetch(w);
-    if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e}
-    return{text:await r.text(),url:r.headers.get('x-final-url')||(w===u?r.url:u)};
-  }
-
-  async function crawlFiles(startUrl,prefix,restrict,maxPages,maxFiles,subs){
-    var origin=new URL(startUrl).origin;
-    var base=new URL(origin).hostname.replace(/^www\./,''),want=wanted();
-    var queue=[],seen={},found={},list=[],pages=0,active=0,okPages=0,firstErr='';
-    function hostOk(h){h=h.replace(/^www\./,'');return h===base||(subs&&h.slice(-base.length-1)==='.'+base)}
-    function add(raw,from){
-      if(!raw)return;
-      raw=raw.trim();
-      if(/^(javascript|mailto|tel|data|blob|#)/i.test(raw))return;
-      var u;try{u=new URL(raw,from)}catch(e){return}
-      if(u.protocol!=='http:'&&u.protocol!=='https:')return;
-      if(!hostOk(u.hostname))return;
-      if(restrict&&u.pathname.indexOf(prefix)!==0)return;
-      u.hash='';
-      var href=u.href,m=/\.([a-z0-9]{1,6})$/i.exec(u.pathname),ext=m?m[1].toLowerCase():'',c=catOf(ext);
-      if(c==='page'){
-        if(!seen[href]){seen[href]=1;queue.push(href)}
-      }else if(want[c]&&!found[href]&&list.length<maxFiles){
-        found[href]=1;list.push({url:href,ext:ext,cat:c,path:safePath(u),on:true});
-      }
-    }
-    function scan(html,pageUrl){
-      var doc=new DOMParser().parseFromString(html,'text/html'),b=doc.querySelector('base[href]'),baseUrl=pageUrl;
-      if(b){try{baseUrl=new URL(b.getAttribute('href'),pageUrl).href}catch(e){}}
-      [['a[href]','href'],['link[href]','href'],['img[src]','src'],['img[data-src]','data-src'],['source[src]','src'],
-       ['video[src]','src'],['video[poster]','poster'],['audio[src]','src'],['embed[src]','src'],['object[data]','data'],
-       ['iframe[src]','src'],['script[src]','src']].forEach(function(p){
-        Array.prototype.forEach.call(doc.querySelectorAll(p[0]),function(el){add(el.getAttribute(p[1]),baseUrl)});
-      });
-      Array.prototype.forEach.call(doc.querySelectorAll('img[srcset],source[srcset]'),function(el){
-        el.getAttribute('srcset').split(',').forEach(function(x){add(x.trim().split(/\s+/)[0],baseUrl)});
-      });
-    }
-    var start=startUrl;seen[start]=1;queue.push(start);
-    try{
-      fstatus('Membaca sitemap...');
-      var top=await locs(origin+'/sitemap.xml'),ls=top.list;
-      if(top.isIndex){
-        ls=[];var sm=top.list.slice(0,20);
-        for(var i=0;i<sm.length&&!fStopped;i++){try{ls=ls.concat((await locs(sm[i])).list)}catch(e){}}
-      }
-      ls.forEach(function(x){add(x,start)});
-    }catch(e){}
-    async function worker(){
-      while(!fStopped){
-        if(pages>=maxPages||list.length>=maxFiles)return;
-        var u=queue.shift();
-        if(!u){if(!active)return;await sleep(150);continue}
-        active++;pages++;
-        try{var pg=await getPage(u);scan(pg.text,pg.url);okPages++}catch(e){if(!firstErr)firstErr=e.message}
-        active--;
-        fstatus('Menelusuri halaman '+pages+' (antrean '+queue.length+'), '+list.length+' file ditemukan...');
-        fprog(Math.min(0.95,pages/Math.max(1,Math.min(maxPages,pages+queue.length))));
-        await sleep(250);
-      }
-    }
-    await Promise.all([worker(),worker(),worker()]);
-    if(!okPages)throw new Error(firstErr||'tidak ada halaman yang bisa dibaca');
-    return{list:list,pages:pages};
-  }
-
-  async function getBuf(u,maxB){
-    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
-    var r=await fetch(wrap(u));
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    var cl=parseInt(r.headers.get('content-length'),10);
-    if(cl&&cl>maxB)throw new Error('melebihi batas ukuran');
-    var b=await r.arrayBuffer();
-    if(b.byteLength>maxB)throw new Error('melebihi batas ukuran');
-    return new Uint8Array(b);
-  }
-
-  /* penulis ZIP sederhana (tanpa kompresi), tanpa pustaka luar */
-  var CRC=(function(){var t=[],n,k,c;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-  function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
-  function newZip(){
-    var parts=[],cd=[],off=0,count=0,enc=new TextEncoder(),d=new Date();
-    var dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
-    return{
-      count:function(){return count},
-      size:function(){return off},
-      add:function(name,data){
-        var nb=enc.encode(name),crc=crc32(data),n=data.length,h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
-        h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
-        h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);
-        h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
-        c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
-        c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);
-        c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
-        parts.push(new Uint8Array(h.buffer),nb,data);cd.push(new Uint8Array(c.buffer),nb);
-        off+=30+nb.length+n;count++;
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
       },
-      finish:function(){
-        var sz=0,e=new DataView(new ArrayBuffer(22));
-        cd.forEach(function(x){sz+=x.length});
-        e.setUint32(0,0x06054b50,true);e.setUint16(8,count,true);e.setUint16(10,count,true);e.setUint32(12,sz,true);e.setUint32(16,off,true);
-        return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/zip'});
-      }
     };
-  }
-  function saveBlob(name,blob){
-    var a=document.createElement('a'),u=URL.createObjectURL(blob);
-    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(u)},60000);
-  }
-  function uniq(used,p){
-    if(!used[p]){used[p]=1;return p}
-    var m=/^(.*?)(\.[^./]+)?$/.exec(p),n=2,q;
-    do{q=m[1]+' ('+n+')'+(m[2]||'');n++}while(used[q]);
-    used[q]=1;return q;
-  }
-  function selected(){return files.filter(function(f){return f.on})}
-  function updSel(){
-    var n=selected().length;
-    $('fZip').textContent='Unduh ZIP ('+n+')';
-    $('fZip').disabled=fBusy||!n;$('fEach').disabled=fBusy||!n;
-  }
-  function renderFiles(){
-    var box=$('fList');box.textContent='';
-    files.forEach(function(f){
-      var row=document.createElement('label'),cb=document.createElement('input'),sp=document.createElement('span'),sm=document.createElement('small');
-      row.className='frow';cb.type='checkbox';cb.checked=f.on;
-      cb.onchange=function(){f.on=cb.checked;updSel()};
-      sp.textContent=f.path+' ';sm.textContent='['+CATNAME[f.cat]+']';sp.appendChild(sm);
-      row.appendChild(cb);row.appendChild(sp);box.appendChild(row);
+  </script>
+
+  <style>
+    /* Animasi halus untuk indikator status dan transisi */
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.6s ease-in-out infinite;
+    }
+    /* Kustomisasi scrollbar agar tampak bersih */
+    textarea::-webkit-scrollbar,
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    textarea::-webkit-scrollbar-thumb,
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    textarea::-webkit-scrollbar-track,
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <!-- Wadah Utama Aplikasi -->
+  <div class="min-h-screen flex flex-col">
+    <!-- Header Navigasi & Judul -->
+    <header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Ikon SVG Penerjemah -->
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              LokaTeks <span class="text-indigo-600 dark:text-indigo-400">ID</span>
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Penerjemah artikel &amp; file multi-bahasa ke Bahasa Indonesia
+            </p>
+          </div>
+        </div>
+
+        <!-- Badge Target Bahasa & Info Model -->
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Target: Bahasa Indonesia
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <!-- Panel Kontrol Bahasa, Gaya Terjemahan & API Key Opsional -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Pilihan Bahasa Sumber -->
+          <div>
+            <label for="sourceLang" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Bahasa Sumber
+            </label>
+            <select
+              id="sourceLang"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            >
+              <option value="auto" selected>Deteksi Otomatis</option>
+              <option value="Inggris">Inggris (English)</option>
+              <option value="Arab">Arab (العربية)</option>
+              <option value="Jepang">Jepang (日本語)</option>
+              <option value="Korea">Korea (한국어)</option>
+              <option value="Mandarin">Mandarin (中文)</option>
+              <option value="Jerman">Jerman (Deutsch)</option>
+              <option value="Prancis">Prancis (Français)</option>
+              <option value="Spanyol">Spanyol (Español)</option>
+              <option value="Belanda">Belanda (Nederlands)</option>
+              <option value="Rusia">Rusia (Русский)</option>
+              <option value="Hindi">Hindi (हिन्दी)</option>
+              <option value="Melayu">Melayu (Bahasa Melayu)</option>
+            </select>
+          </div>
+
+          <!-- Pilihan Gaya Terjemahan -->
+          <div>
+            <label for="translationStyle" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Gaya Terjemahan
+            </label>
+            <select
+              id="translationStyle"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            >
+              <option value="natural" selected>Alami &amp; Luwes</option>
+              <option value="formal">Formal / Akademis</option>
+              <option value="concise">Ringkas / Poin Utama</option>
+            </select>
+          </div>
+
+          <!-- API Key Opsional (kosongkan jika sudah disuntikkan otomatis oleh lingkungan) -->
+          <div>
+            <label for="apiKeyInput" class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <span>Gemini API Key</span>
+              <span class="normal-case font-normal text-slate-400">Opsional jika otomatis</span>
+            </label>
+            <div class="relative">
+              <input
+                id="apiKeyInput"
+                type="password"
+                placeholder="Kosongkan atau masukkan API Key..."
+                autocomplete="off"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 pl-3.5 pr-10 py-2.5 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+              <button
+                type="button"
+                id="toggleApiKeyBtn"
+                aria-label="Tampilkan atau sembunyikan API Key"
+                class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+              >
+                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kotak Notifikasi / Pesan Error / Info (Pengganti alert/confirm) -->
+      <div id="alertBox" class="hidden rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3 transition-all" role="alert">
+        <div class="flex items-start gap-2.5">
+          <span id="alertIcon" class="mt-0.5 shrink-0"></span>
+          <div id="alertMessage" class="leading-relaxed"></div>
+        </div>
+        <button
+          type="button"
+          id="closeAlertBtn"
+          aria-label="Tutup pesan"
+          class="text-current opacity-70 hover:opacity-100 p-1 rounded-lg transition shrink-0"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigasi Tab Khusus Layar Kecil (< lg) -->
+      <div class="flex lg:hidden rounded-xl bg-slate-200/80 dark:bg-slate-800/90 p-1 gap-1">
+        <button
+          type="button"
+          id="tabInputBtn"
+          class="flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition"
+        >
+          Teks &amp; File Asli
+        </button>
+        <button
+          type="button"
+          id="tabOutputBtn"
+          class="flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition"
+        >
+          Hasil Terjemahan
+        </button>
+      </div>
+
+      <!-- Area Utama: Split View di Layar Besar, Tab/Stack di Layar Kecil -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <!-- Kolom Kiri: Input Artikel & Upload File -->
+        <div id="inputPanel" class="flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-slate-900 dark:text-white">Teks Sumber</span>
+              <span id="fileBadge" class="hidden max-w-[180px] truncate text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-medium"></span>
+            </div>
+            <label
+              for="fileInput"
+              class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Pilih File</span>
+            </label>
+            <input
+              id="fileInput"
+              type="file"
+              accept=".txt,.md,.markdown,.html,.htm,.csv,.json,.xml,.log,.pdf,text/*,application/json,application/pdf"
+              class="hidden"
+            />
+          </div>
+
+          <!-- Area Drag & Drop + Textarea Input -->
+          <div
+            id="dropZone"
+            class="relative flex-1 flex flex-col p-4 sm:p-5 transition"
+          >
+            <!-- Overlay saat file diseret masuk -->
+            <div
+              id="dropOverlay"
+              class="hidden absolute inset-2 z-10 rounded-xl border-2 border-dashed border-indigo-500 bg-indigo-50/95 dark:bg-indigo-950/90 flex flex-col items-center justify-center text-center p-4 pointer-events-none"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-indigo-600 dark:text-indigo-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <p class="text-sm font-semibold text-indigo-900 dark:text-indigo-200">Lepaskan file di sini untuk memuat teks</p>
+              <p class="text-xs text-indigo-600 dark:text-indigo-300 mt-1">Mendukung .txt, .md, .html, .csv, .json, dan .pdf</p>
+            </div>
+
+            <textarea
+              id="sourceText"
+              rows="12"
+              placeholder="Tempel artikel atau teks yang ingin diterjemahkan ke Bahasa Indonesia di sini, atau seret & lepaskan file (.txt, .md, .html, .csv, .json, .pdf)..."
+              class="flex-1 w-full min-h-[260px] sm:min-h-[320px] resize-y rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-800/40 p-3.5 text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            ></textarea>
+
+            <!-- Info Format File & Statistik Kata/Karakter Input -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span>Format: .txt, .md, .html, .csv, .json, .pdf</span>
+              <span id="inputStats" class="font-medium tabular-nums">0 kata · 0 karakter</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Hasil Terjemahan Bahasa Indonesia -->
+        <div id="outputPanel" class="hidden lg:flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-slate-900 dark:text-white">Hasil Terjemahan</span>
+              <span id="detectedLangBadge" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 font-medium"></span>
+            </div>
+            <span class="text-xs font-medium text-indigo-600 dark:text-indigo-400">Bahasa Indonesia</span>
+          </div>
+
+          <!-- Area Tampilan Hasil & Indikator Loading -->
+          <div class="relative flex-1 flex flex-col p-4 sm:p-5">
+            <!-- Overlay Loading saat menerjemahkan -->
+            <div
+              id="loadingOverlay"
+              class="hidden absolute inset-4 z-10 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex flex-col items-center justify-center text-center p-6"
+            >
+              <div class="w-10 h-10 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin mb-3"></div>
+              <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 animate-pulse-soft">
+                Sedang menerjemahkan ke Bahasa Indonesia...
+              </p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Mohon tunggu sebentar, menyesuaikan konteks &amp; gaya bahasa.
+              </p>
+            </div>
+
+            <textarea
+              id="translatedText"
+              rows="12"
+              readonly
+              placeholder="Hasil terjemahan Bahasa Indonesia akan muncul di sini..."
+              class="custom-scroll flex-1 w-full min-h-[260px] sm:min-h-[320px] resize-y rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-800/60 p-3.5 text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            ></textarea>
+
+            <!-- Statistik Hasil Terjemahan -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span id="statusLabel">Siap menerjemahkan</span>
+              <span id="outputStats" class="font-medium tabular-nums">0 kata · 0 karakter</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bilah Tombol Aksi Utama -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- Tombol Utama Terjemahkan & Bersihkan -->
+        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <button
+            type="button"
+            id="translateBtn"
+            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 active:scale-[0.99] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+            </svg>
+            <span id="translateBtnText">Terjemahkan</span>
+          </button>
+
+          <button
+            type="button"
+            id="clearBtn"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] transition"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Bersihkan</span>
+          </button>
+        </div>
+
+        <!-- Tombol Salin & Unduh Hasil -->
+        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+          <button
+            type="button"
+            id="copyBtn"
+            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-800/70 dark:hover:bg-slate-800 active:scale-[0.99] transition"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copyBtnText">Salin Hasil</span>
+          </button>
+
+          <button
+            type="button"
+            id="downloadTxtBtn"
+            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 border border-indigo-200/70 dark:border-indigo-800/70 active:scale-[0.99] transition"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Unduh .TXT</span>
+          </button>
+
+          <button
+            type="button"
+            id="downloadMdBtn"
+            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-violet-700 dark:text-violet-300 bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/70 dark:hover:bg-violet-900/70 border border-violet-200/70 dark:border-violet-800/70 active:scale-[0.99] transition"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Unduh .MD</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Sederhana -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 py-3.5 text-center text-xs text-slate-500 dark:text-slate-400">
+      Ditenagai oleh Gemini API · Terjemahan otomatis ke Bahasa Indonesia
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI & REFERENSI ELEMEN DOM
+    // =========================================================================
+    const MODEL_NAME = 'gemini-3-flash-preview';
+
+    // Konfigurasi worker PDF.js jika tersedia
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const elements = {
+      sourceLang: document.getElementById('sourceLang'),
+      translationStyle: document.getElementById('translationStyle'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      toggleApiKeyBtn: document.getElementById('toggleApiKeyBtn'),
+      eyeIcon: document.getElementById('eyeIcon'),
+
+      alertBox: document.getElementById('alertBox'),
+      alertIcon: document.getElementById('alertIcon'),
+      alertMessage: document.getElementById('alertMessage'),
+      closeAlertBtn: document.getElementById('closeAlertBtn'),
+
+      tabInputBtn: document.getElementById('tabInputBtn'),
+      tabOutputBtn: document.getElementById('tabOutputBtn'),
+      inputPanel: document.getElementById('inputPanel'),
+      outputPanel: document.getElementById('outputPanel'),
+
+      fileInput: document.getElementById('fileInput'),
+      fileBadge: document.getElementById('fileBadge'),
+      dropZone: document.getElementById('dropZone'),
+      dropOverlay: document.getElementById('dropOverlay'),
+      sourceText: document.getElementById('sourceText'),
+      inputStats: document.getElementById('inputStats'),
+
+      translatedText: document.getElementById('translatedText'),
+      detectedLangBadge: document.getElementById('detectedLangBadge'),
+      loadingOverlay: document.getElementById('loadingOverlay'),
+      statusLabel: document.getElementById('statusLabel'),
+      outputStats: document.getElementById('outputStats'),
+
+      translateBtn: document.getElementById('translateBtn'),
+      translateBtnText: document.getElementById('translateBtnText'),
+      clearBtn: document.getElementById('clearBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      copyBtnText: document.getElementById('copyBtnText'),
+      downloadTxtBtn: document.getElementById('downloadTxtBtn'),
+      downloadMdBtn: document.getElementById('downloadMdBtn'),
+    };
+
+    let isTranslating = false;
+    let activeMobileTab = 'input'; // 'input' | 'output'
+
+    // =========================================================================
+    // FUNGSI UTILITAS STATISTIK TEKS & NOTIFIKASI
+    // =========================================================================
+
+    /**
+     * Menghitung jumlah kata dan karakter dari sebuah string.
+     * @param {string} text
+     * @returns {{ words: number, chars: number }}
+     */
+    function countWordsAndChars(text) {
+      const chars = text.length;
+      const trimmed = text.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      return { words, chars };
+    }
+
+    /**
+     * Memperbarui tampilan statistik kata & karakter untuk input dan output.
+     */
+    function updateStats() {
+      const inStat = countWordsAndChars(elements.sourceText.value);
+      elements.inputStats.textContent =
+        `${inStat.words.toLocaleString('id-ID')} kata · ${inStat.chars.toLocaleString('id-ID')} karakter`;
+
+      const outStat = countWordsAndChars(elements.translatedText.value);
+      elements.outputStats.textContent =
+        `${outStat.words.toLocaleString('id-ID')} kata · ${outStat.chars.toLocaleString('id-ID')} karakter`;
+    }
+
+    /**
+     * Menampilkan kotak pesan (error, peringatan, atau informasi) tanpa alert().
+     * @param {'error'|'warning'|'success'|'info'} type
+     * @param {string} message
+     */
+    function showAlert(type, message) {
+      const styles = {
+        error: 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/70 dark:border-rose-800/80 dark:text-rose-200',
+        warning: 'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/70 dark:border-amber-800/80 dark:text-amber-200',
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/70 dark:border-emerald-800/80 dark:text-emerald-200',
+        info: 'bg-sky-50 border-sky-200 text-sky-800 dark:bg-sky-950/70 dark:border-sky-800/80 dark:text-sky-200',
+      };
+
+      const icons = {
+        error: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+        warning: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>',
+        success: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+        info: '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+      };
+
+      elements.alertBox.className = `rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3 transition-all ${styles[type] || styles.info}`;
+      elements.alertIcon.innerHTML = icons[type] || icons.info;
+      elements.alertMessage.textContent = message;
+      elements.alertBox.classList.remove('hidden');
+    }
+
+    /**
+     * Menyembunyikan kotak notifikasi.
+     */
+    function hideAlert() {
+      elements.alertBox.classList.add('hidden');
+      elements.alertMessage.textContent = '';
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB RESPONSIF (LAYAR KECIL)
+    // =========================================================================
+
+    /**
+     * Mengatur tampilan tab aktif pada layar kecil (< lg).
+     * @param {'input'|'output'} tab
+     */
+    function setMobileTab(tab) {
+      activeMobileTab = tab;
+      const isInput = tab === 'input';
+
+      // Perbarui gaya tombol tab
+      elements.tabInputBtn.className = isInput
+        ? 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition'
+        : 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+
+      elements.tabOutputBtn.className = !isInput
+        ? 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition'
+        : 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+
+      // Tampilkan panel yang sesuai di layar kecil; di lg ke atas keduanya tampil berdampingan
+      if (isInput) {
+        elements.inputPanel.classList.remove('hidden');
+        elements.inputPanel.classList.add('flex');
+        elements.outputPanel.classList.add('hidden');
+        elements.outputPanel.classList.remove('flex');
+      } else {
+        elements.outputPanel.classList.remove('hidden');
+        elements.outputPanel.classList.add('flex');
+        elements.inputPanel.classList.add('hidden');
+        elements.inputPanel.classList.remove('flex');
+      }
+    }
+
+    // Pastikan panel kembali tampil normal saat ukuran layar berpindah ke desktop
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        elements.inputPanel.classList.remove('hidden');
+        elements.inputPanel.classList.add('flex');
+        elements.outputPanel.classList.remove('hidden');
+        elements.outputPanel.classList.add('flex');
+      } else {
+        setMobileTab(activeMobileTab);
+      }
     });
-    var cnt={};files.forEach(function(f){cnt[f.cat]=(cnt[f.cat]||0)+1});
-    $('fSummary').textContent=files.length+' file ('+Object.keys(cnt).map(function(k){return cnt[k]+' '+CATNAME[k]}).join(', ')+')';
-    $('fRes').hidden=false;updSel();
-  }
 
-  async function findFiles(){
-    if(fBusy)return;
-    var site=$('site').value.trim(),origin;
-    if(!/^https?:\/\//i.test(site)){fstatus('Alamat situs harus diawali http:// atau https://',true);return}
-    try{origin=new URL(site).origin}catch(e){fstatus('Alamat situs tidak valid.',true);return}
-    if(location.protocol==='https:'&&origin.indexOf('http://')===0)origin='https://'+origin.slice(7);
-    var su=new URL(site);su.hash='';su.search='';
-    su.pathname=su.pathname.replace(/[.\u2026]+$/,'');
-    if(!/\.[a-z0-9]{1,6}$/i.test(su.pathname)&&su.pathname.slice(-1)!=='/')su.pathname+='/';
-    var startUrl=origin+su.pathname,prefix=su.pathname.replace(/[^\/]*$/,'')||'/';
-    if(!Object.keys(wanted()).length){fstatus('Pilih minimal satu jenis file.',true);return}
-    var mp=Math.max(1,Math.min(2000,parseInt($('fpages').value,10)||100)),mf=Math.max(1,Math.min(5000,parseInt($('ffiles').value,10)||500));
-    fStopped=false;files=[];$('fRes').hidden=true;fbusy(true);fprog(0);
-    try{
-      var r=await crawlFiles(startUrl,prefix,$('fdir').checked,mp,mf,$('fsubs').checked);
-      files=r.list;
-      fprog(1);
-      if(!files.length){fstatus('Tidak ada file yang cocok ditemukan di '+r.pages+' halaman.',true)}
-      else{fstatus((fStopped?'Dihentikan. ':'Selesai. ')+files.length+' file ditemukan di '+r.pages+' halaman.');renderFiles()}
-    }catch(e){
-      fstatus('Gagal menelusuri situs ('+e.message+'). Jika ada tulisan "Failed to fetch", browser menolak akses lintas situs: isi proxy CORS.',true);
-    }
-    fbusy(false);updSel();
-  }
+    // =========================================================================
+    // PEMBACAAN FILE (.TXT, .MD, .HTML, .CSV, .JSON, .PDF, DLL.)
+    // =========================================================================
 
-  async function zipDownload(){
-    var sel=selected();if(!sel.length||fBusy)return;
-    var maxB=Math.max(1,parseFloat($('fsize').value)||50)*1048576,h=host(),zip=newZip(),part=1,ok=0,done=0,fail=[],used={},next=0,saved=0;
-    fStopped=false;fbusy(true);fprog(0);
-    function flush(last){
-      if(!zip.count())return;
-      saveBlob(h+'-file'+((part===1&&last)?'':'-'+part)+'.zip',zip.finish());
-      saved++;part++;zip=newZip();
+    /**
+     * Mengekstrak teks dari file PDF menggunakan PDF.js dengan fallback pembacaan teks.
+     * @param {File} file
+     * @returns {Promise<string>}
+     */
+    async function extractPdfText(file) {
+      if (!window.pdfjsLib) {
+        throw new Error('Pustaka PDF.js tidak tersedia. Silakan salin teks PDF secara manual atau gunakan file .txt / .md.');
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdf = await loadingTask.promise;
+
+      const pagesText = [];
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageString = textContent.items
+          .map((item) => ('str' in item ? item.str : ''))
+          .join(' ')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        if (pageString) {
+          pagesText.push(`--- Halaman ${pageNum} ---\n${pageString}`);
+        }
+      }
+
+      const combined = pagesText.join('\n\n').trim();
+      if (!combined) {
+        throw new Error('Tidak ada teks yang dapat diekstrak dari PDF (kemungkinan PDF berupa gambar/hasil pindai).');
+      }
+      return combined;
     }
-    async function worker(){
-      while(!fStopped){
-        var i=next++;if(i>=sel.length)return;
-        var f=sel[i];
-        try{
-          var data=await getBuf(f.url,maxB);
-          if(zip.size()+data.length>ZIPMAX&&zip.count()){flush(false);await sleep(400)}
-          zip.add(uniq(used,f.path),data);ok++;
-        }catch(e){fail.push({f:f,why:e.message})}
-        done++;await sleep(150);
-        fstatus('Mengunduh '+done+' dari '+sel.length+' ('+ok+' berhasil, '+fail.length+' gagal)...');
-        fprog(done/sel.length);
+
+    /**
+     * Memproses file yang diunggah atau di-drop oleh pengguna.
+     * @param {File} file
+     */
+    async function handleFileUpload(file) {
+      if (!file) return;
+      hideAlert();
+
+      // Batasi ukuran file maksimal 15 MB agar browser tetap responsif
+      const maxSizeBytes = 15 * 1024 * 1024;
+      if (file.size > maxSizeBytes) {
+        showAlert('warning', 'Ukuran file melebihi batas 15 MB. Silakan pilih file yang lebih kecil atau potong bagian artikel.');
+        return;
+      }
+
+      const fileName = file.name.toLowerCase();
+      elements.statusLabel.textContent = `Membaca file "${file.name}"...`;
+
+      try {
+        let extractedText = '';
+
+        if (fileName.endsWith('.pdf') || file.type === 'application/pdf') {
+          extractedText = await extractPdfText(file);
+        } else {
+          // Membaca file berbasis teks (.txt, .md, .html, .csv, .json, dll.)
+          extractedText = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => resolve(String(e.target?.result ?? ''));
+            reader.onerror = () => reject(new Error('Gagal membaca isi file.'));
+            reader.readAsText(file, 'UTF-8');
+          });
+        }
+
+        if (!extractedText.trim()) {
+          showAlert('warning', `File "${file.name}" kosong atau tidak mengandung teks yang dapat dibaca.`);
+          elements.statusLabel.textContent = 'Siap menerjemahkan';
+          return;
+        }
+
+        elements.sourceText.value = extractedText;
+        elements.fileBadge.textContent = file.name;
+        elements.fileBadge.title = file.name;
+        elements.fileBadge.classList.remove('hidden');
+        updateStats();
+
+        if (window.innerWidth < 1024) {
+          setMobileTab('input');
+        }
+
+        elements.statusLabel.textContent = `File "${file.name}" berhasil dimuat`;
+        showAlert('success', `Konten dari "${file.name}" berhasil dimuat. Klik "Terjemahkan" untuk mulai menerjemahkan.`);
+      } catch (err) {
+        console.error('Kesalahan pembacaan file:', err);
+        elements.statusLabel.textContent = 'Gagal memuat file';
+        showAlert('error', err?.message || `Terjadi kesalahan saat membaca file "${file.name}".`);
+      } finally {
+        elements.fileInput.value = '';
       }
     }
-    await Promise.all([worker(),worker(),worker()]);
-    flush(true);
-    fbusy(false);updSel();
-    var msg=(fStopped?'Dihentikan. ':'Selesai. ')+ok+' file berhasil'+(fail.length?', '+fail.length+' gagal':'')+(saved?' ('+saved+' ZIP disimpan).':'.');
-    if(fail.length){
-      msg+=' Gagal umumnya karena situs menolak akses lintas situs (CORS): isi Proxy CORS, atau pakai "Unduh satu per satu". Contoh: '+fail[0].f.path+' ('+fail[0].why+').';
-      files.forEach(function(f){f.on=false});fail.forEach(function(x){x.f.on=true});renderFiles();
-      msg+=' Daftar sudah dibatasi ke file yang gagal.';
-    }
-    fstatus(msg,!ok);
-  }
 
-  async function eachDownload(){
-    var sel=selected();if(!sel.length||fBusy)return;
-    var maxB=Math.max(1,parseFloat($('fsize').value)||50)*1048576,ok=0,opened=0;
-    fStopped=false;fbusy(true);fprog(0);
-    for(var i=0;i<sel.length&&!fStopped;i++){
-      var f=sel[i],name=f.path.split('/').pop()||'file';
-      fstatus('Mengunduh '+(i+1)+' dari '+sel.length+': '+name);fprog((i+1)/sel.length);
-      try{saveBlob(name,new Blob([await getBuf(f.url,maxB)]));ok++}
-      catch(e){
-        var a=document.createElement('a');a.href=f.url;a.download=name;a.target='_blank';a.rel='noopener noreferrer';
-        document.body.appendChild(a);a.click();a.remove();opened++;
+    // Event input file
+    elements.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) handleFileUpload(file);
+    });
+
+    // Event Drag & Drop pada area input
+    ['dragenter', 'dragover'].forEach((eventName) => {
+      elements.dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        elements.dropOverlay.classList.remove('hidden');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((eventName) => {
+      elements.dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        // Sembunyikan overlay jika meninggalkan dropZone atau selesai drop
+        if (eventName === 'drop' || !elements.dropZone.contains(e.relatedTarget)) {
+          elements.dropOverlay.classList.add('hidden');
+        }
+      });
+    });
+
+    elements.dropZone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFileUpload(file);
+    });
+
+    // =========================================================================
+    // PEMANGGILAN GEMINI API DENGAN RETRY (EXPONENTIAL BACKOFF)
+    // =========================================================================
+
+    /**
+     * Membangun instruksi sistem berdasarkan bahasa sumber dan gaya terjemahan.
+     * Meminta respons JSON terstruktur agar bahasa sumber terdeteksi bisa ditampilkan rapi.
+     * @param {string} sourceLang
+     * @param {string} style
+     * @returns {string}
+     */
+    function buildSystemInstruction(sourceLang, style) {
+      const styleGuide = {
+        natural:
+          'Gunakan Bahasa Indonesia yang alami, luwes, komunikatif, dan mudah dipahami seperti tulisan editorial berkualitas, sambil tetap menjaga makna asli dan nuansa kalimat.',
+        formal:
+          'Gunakan Bahasa Indonesia yang baku, formal, objektif, dan akademis sesuai kaidah PUEBI/EYD, tepat untuk jurnal ilmiah, laporan resmi, atau artikel profesional.',
+        concise:
+          'Terjemahkan ke Bahasa Indonesia secara ringkas, jelas, dan padat dengan menyoroti poin-poin utama serta informasi penting tanpa kehilangan fakta inti.',
+      };
+
+      const sourceInstruction =
+        sourceLang === 'auto'
+          ? 'Deteksi bahasa sumber teks secara otomatis.'
+          : `Bahasa sumber yang dipilih pengguna adalah "${sourceLang}" (verifikasi juga jika teks memuat bahasa lain).`;
+
+      return [
+        'Anda adalah penerjemah profesional ahli ke Bahasa Indonesia.',
+        sourceInstruction,
+        styleGuide[style] || styleGuide.natural,
+        'Pertahankan struktur paragraf, daftar/bullet, heading, kode, dan format teks asli sebaik mungkin.',
+        'Jangan menambahkan komentar pembuka atau penutup di luar hasil terjemahan.',
+        'Keluarkan hasil dalam format JSON valid dengan dua properti: "detectedLanguage" (nama bahasa sumber dalam Bahasa Indonesia, misalnya "Inggris", "Jepang", "Arab") dan "translatedText" (hasil terjemahan lengkap dalam Bahasa Indonesia).',
+      ].join(' ');
+    }
+
+    /**
+     * Melakukan request ke Gemini API dengan exponential backoff untuk menangani throttling/transient error.
+     * @param {string} apiUrl
+     * @param {object} payload
+     * @param {number} maxRetries
+     * @returns {Promise<object>}
+     */
+    async function fetchWithBackoff(apiUrl, payload, maxRetries = 3) {
+      let attempt = 0;
+      let delayMs = 1000;
+
+      while (true) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+          if (response.ok) {
+            return await response.json();
+          }
+
+          // Coba baca pesan error dari respons API jika ada
+          let errorDetail = `HTTP ${response.status}`;
+          try {
+            const errJson = await response.json();
+            if (errJson?.error?.message) {
+              errorDetail = errJson.error.message;
+            }
+          } catch (_) {
+            // Abaikan jika body bukan JSON
+          }
+
+          // Retry hanya untuk rate limit (429) atau gangguan server sementara (500, 502, 503, 504)
+          const isRetriable = response.status === 429 || (response.status >= 500 && response.status <= 504);
+          if (!isRetriable || attempt >= maxRetries) {
+            throw new Error(errorDetail);
+          }
+        } catch (err) {
+          // Jika kesalahan jaringan dan masih ada sisa percobaan, lakukan backoff
+          const isNetworkError = err instanceof TypeError;
+          if ((!isNetworkError && attempt >= maxRetries) || attempt >= maxRetries) {
+            throw err;
+          }
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        delayMs *= 2;
+        attempt += 1;
       }
-      await sleep(500);
     }
-    fbusy(false);updSel();
-    fstatus((fStopped?'Dihentikan. ':'Selesai. ')+ok+' file diunduh langsung'+(opened?', '+opened+' dibuka lewat tautan asli (situs menolak akses langsung). Jika pop-up diblokir, izinkan pop-up untuk halaman ini.':'.'));
-  }
 
-  $('fFind').onclick=findFiles;
-  $('fStop').onclick=function(){fStopped=true;fstatus('Menghentikan...')};
-  $('fZip').onclick=zipDownload;
-  $('fEach').onclick=eachDownload;
-  $('fAll').onclick=function(){files.forEach(function(f){f.on=true});renderFiles()};
-  $('fNone').onclick=function(){files.forEach(function(f){f.on=false});renderFiles()};
-  $('fCopy').onclick=function(){
-    var b=$('fCopy'),t=selected().map(function(f){return f.url}).join('\n');
-    copyText(t,function(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin tautan'},1800)},
-      function(){b.textContent='Salin manual dari kotak';setTimeout(function(){b.textContent='Salin tautan'},3000)});
-  };
-})();
-</script>
+    /**
+     * Mengatur status loading UI saat proses terjemahan berjalan.
+     * @param {boolean} loading
+     */
+    function setLoadingState(loading) {
+      isTranslating = loading;
+      elements.translateBtn.disabled = loading;
+      elements.translateBtnText.textContent = loading ? 'Menerjemahkan...' : 'Terjemahkan';
+      elements.loadingOverlay.classList.toggle('hidden', !loading);
+      elements.statusLabel.textContent = loading
+        ? 'Sedang memproses terjemahan...'
+        : 'Siap menerjemahkan';
+    }
+
+    /**
+     * Menjalankan proses penerjemahan teks ke Bahasa Indonesia.
+     */
+    async function translateContent() {
+      if (isTranslating) return;
+      hideAlert();
+
+      const textToTranslate = elements.sourceText.value.trim();
+      if (!textToTranslate) {
+        showAlert('warning', 'Silakan masukkan teks artikel atau unggah file terlebih dahulu sebelum menerjemahkan.');
+        elements.sourceText.focus();
+        return;
+      }
+
+      const userApiKey = elements.apiKeyInput.value.trim();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(userApiKey)}`;
+
+      const sourceLang = elements.sourceLang.value;
+      const style = elements.translationStyle.value;
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: elements.sourceText.value }],
+          },
+        ],
+        systemInstruction: {
+          parts: [{ text: buildSystemInstruction(sourceLang, style) }],
+        },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              detectedLanguage: {
+                type: 'STRING',
+                description: 'Nama bahasa sumber yang terdeteksi dalam Bahasa Indonesia',
+              },
+              translatedText: {
+                type: 'STRING',
+                description: 'Hasil terjemahan penuh dalam Bahasa Indonesia',
+              },
+            },
+            required: ['detectedLanguage', 'translatedText'],
+            propertyOrdering: ['detectedLanguage', 'translatedText'],
+          },
+        },
+      };
+
+      setLoadingState(true);
+
+      // Di layar kecil, alihkan ke tab hasil agar pengguna melihat indikator progres
+      if (window.innerWidth < 1024) {
+        setMobileTab('output');
+      }
+
+      try {
+        const result = await fetchWithBackoff(apiUrl, payload, 3);
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (!rawText) {
+          throw new Error('Respons dari layanan penerjemahan kosong atau tidak sesuai format.');
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (_) {
+          // Fallback jika model mengembalikan teks biasa
+          parsed = {
+            detectedLanguage: sourceLang === 'auto' ? 'Terdeteksi Otomatis' : sourceLang,
+            translatedText: rawText,
+          };
+        }
+
+        const finalTranslation = String(parsed?.translatedText ?? '').trim();
+        if (!finalTranslation) {
+          throw new Error('Hasil terjemahan tidak ditemukan dalam respons.');
+        }
+
+        elements.translatedText.value = finalTranslation;
+
+        const langLabel = String(parsed?.detectedLanguage ?? '').trim();
+        if (langLabel) {
+          elements.detectedLangBadge.textContent = `Dari: ${langLabel}`;
+          elements.detectedLangBadge.classList.remove('hidden');
+        } else {
+          elements.detectedLangBadge.classList.add('hidden');
+        }
+
+        updateStats();
+        elements.statusLabel.textContent = 'Terjemahan selesai';
+      } catch (err) {
+        console.error('Kesalahan terjemahan:', err);
+        elements.statusLabel.textContent = 'Terjadi kesalahan';
+
+        let friendlyMessage = err?.message || 'Gagal menghubungi layanan penerjemahan.';
+        if (
+          friendlyMessage.toLowerCase().includes('api key') ||
+          friendlyMessage.includes('400') ||
+          friendlyMessage.includes('403')
+        ) {
+          friendlyMessage =
+            'API Key tidak valid atau belum dikonfigurasi dengan benar. Periksa kembali API Key Anda atau pastikan koneksi berjalan normal.';
+        } else if (friendlyMessage.toLowerCase().includes('failed to fetch') || err instanceof TypeError) {
+          friendlyMessage =
+            'Koneksi jaringan terputus atau gagal menjangkau server. Periksa koneksi internet Anda lalu coba lagi.';
+        }
+
+        showAlert('error', friendlyMessage);
+      } finally {
+        setLoadingState(false);
+      }
+    }
+
+    // =========================================================================
+    // AKSI SALIN, UNDUH (.TXT / .MD), DAN BERSIHKAN
+    // =========================================================================
+
+    /**
+     * Menyalin hasil terjemahan ke clipboard menggunakan document.execCommand sebagai fallback aman.
+     */
+    function copyTranslation() {
+      const output = elements.translatedText.value;
+      if (!output.trim()) {
+        showAlert('warning', 'Belum ada hasil terjemahan untuk disalin.');
+        return;
+      }
+
+      hideAlert();
+      elements.translatedText.select();
+      elements.translatedText.setSelectionRange(0, output.length);
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (_) {
+        copied = false;
+      }
+
+      if (copied) {
+        const prevText = elements.copyBtnText.textContent;
+        elements.copyBtnText.textContent = 'Tersalin!';
+        showAlert('success', 'Hasil terjemahan berhasil disalin ke papan klip (clipboard).');
+        setTimeout(() => {
+          elements.copyBtnText.textContent = prevText || 'Salin Hasil';
+        }, 2000);
+      } else {
+        showAlert('info', 'Teks sudah dipilih. Tekan Ctrl+C (atau Cmd+C di Mac) untuk menyalin secara manual.');
+      }
+    }
+
+    /**
+     * Mengunduh hasil terjemahan sebagai file .txt atau .md.
+     * @param {'txt'|'md'} extension
+     */
+    function downloadTranslation(extension) {
+      const output = elements.translatedText.value;
+      if (!output.trim()) {
+        showAlert('warning', `Belum ada hasil terjemahan untuk diunduh sebagai .${extension}.`);
+        return;
+      }
+
+      hideAlert();
+      const baseName = elements.fileBadge.textContent
+        ? elements.fileBadge.textContent.replace(/\.[^/.]+$/, '')
+        : 'terjemahan-indonesia';
+      const fileName = `${baseName}-id.${extension}`;
+      const mimeType = extension === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8';
+
+      try {
+        const blob = new Blob([output], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showAlert('success', `File "${fileName}" berhasil diunduh.`);
+      } catch (err) {
+        console.error('Gagal mengunduh file:', err);
+        showAlert('error', 'Tidak dapat mengunduh file pada peramban ini.');
+      }
+    }
+
+    /**
+     * Membersihkan input, hasil terjemahan, badge file, dan notifikasi.
+     */
+    function clearAll() {
+      if (isTranslating) return;
+      hideAlert();
+      elements.sourceText.value = '';
+      elements.translatedText.value = '';
+      elements.fileInput.value = '';
+      elements.fileBadge.textContent = '';
+      elements.fileBadge.classList.add('hidden');
+      elements.detectedLangBadge.textContent = '';
+      elements.detectedLangBadge.classList.add('hidden');
+      elements.statusLabel.textContent = 'Siap menerjemahkan';
+      updateStats();
+
+      if (window.innerWidth < 1024) {
+        setMobileTab('input');
+      }
+      elements.sourceText.focus();
+    }
+
+    // =========================================================================
+    // PENDAFTARAN EVENT LISTENER
+    // =========================================================================
+    elements.sourceText.addEventListener('input', updateStats);
+    elements.translateBtn.addEventListener('click', translateContent);
+    elements.clearBtn.addEventListener('click', clearAll);
+    elements.copyBtn.addEventListener('click', copyTranslation);
+    elements.downloadTxtBtn.addEventListener('click', () => downloadTranslation('txt'));
+    elements.downloadMdBtn.addEventListener('click', () => downloadTranslation('md'));
+    elements.closeAlertBtn.addEventListener('click', hideAlert);
+
+    elements.tabInputBtn.addEventListener('click', () => setMobileTab('input'));
+    elements.tabOutputBtn.addEventListener('click', () => setMobileTab('output'));
+
+    // Tombol tampilkan/sembunyikan API Key
+    elements.toggleApiKeyBtn.addEventListener('click', () => {
+      const isPassword = elements.apiKeyInput.type === 'password';
+      elements.apiKeyInput.type = isPassword ? 'text' : 'password';
+    });
+
+    // Pintasan keyboard Ctrl+Enter atau Cmd+Enter untuk menerjemahkan
+    elements.sourceText.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        translateContent();
+      }
+    });
+
+    // Inisialisasi statistik awal saat halaman dimuat
+    updateStats();
+  </script>
 </body>
 </html>
