@@ -132,20 +132,29 @@ $('drop').addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
 
 async function loadFF(){
   if (ffmpeg) return;
+  if (typeof FFmpegWASM === 'undefined' || typeof FFmpegUtil === 'undefined')
+    throw new Error('Library ffmpeg gagal dimuat dari CDN. Cek koneksi internet lalu muat ulang halaman.');
   const { FFmpeg } = FFmpegWASM;
   const { toBlobURL } = FFmpegUtil;
-  ffmpeg = new FFmpeg();
-  ffmpeg.on('log', ({message}) => { const l=$('log'); l.textContent += message+'\n'; l.scrollTop = l.scrollHeight; });
-  ffmpeg.on('progress', ({progress}) => {
+  const ff = new FFmpeg();
+  ff.on('log', ({message}) => { const l=$('log'); l.textContent += message+'\n'; l.scrollTop = l.scrollHeight; });
+  ff.on('progress', ({progress}) => {
     const p = Math.max(0, Math.min(1, progress));
     $('pb').style.width = (p*100).toFixed(1)+'%';
     $('st').textContent = 'Mengompres… ' + (p*100).toFixed(0) + '%';
   });
-  await ffmpeg.load({
-    coreURL: await toBlobURL(BASE+'/ffmpeg-core.js','text/javascript'),
-    wasmURL: await toBlobURL(BASE+'/ffmpeg-core.wasm','application/wasm'),
-    classWorkerURL: await toBlobURL(WORKER,'text/javascript')
-  });
+  try{
+    const ok = await ff.load({
+      coreURL: await toBlobURL(BASE+'/ffmpeg-core.js','text/javascript'),
+      wasmURL: await toBlobURL(BASE+'/ffmpeg-core.wasm','application/wasm'),
+      classWorkerURL: await toBlobURL(WORKER,'text/javascript')
+    });
+    if (ok === false && !ff.loaded) throw new Error('core ffmpeg tidak berhasil diinisialisasi');
+  }catch(e){
+    try{ ff.terminate(); }catch(_){}
+    throw new Error('Gagal memuat ffmpeg: ' + (e && e.message ? e.message : e));
+  }
+  ffmpeg = ff; // simpan hanya setelah load sukses
 }
 
 $('go').onclick = async () => {
