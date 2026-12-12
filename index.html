@@ -1,706 +1,189 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pengambil Semua Artikel</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kompres Video — R•CODE</title>
 <style>
-:root{--bg:#f6f4ef;--panel:#fff;--ink:#1d1b18;--mute:#6a655c;--line:#dcd7cc;--accent:#8a3b12;--accent-ink:#fff;--bar:#e8e2d4;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120f;--panel:#1d1a16;--ink:#ece7dd;--mute:#a39c8e;--line:#332f28;--accent:#e08a5a;--accent-ink:#1a0e06;--bar:#2b2620}}
-:root[data-theme="dark"]{--bg:#14120f;--panel:#1d1a16;--ink:#ece7dd;--mute:#a39c8e;--line:#332f28;--accent:#e08a5a;--accent-ink:#1a0e06;--bar:#2b2620}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
-h1{font:700 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 4px}
-h2{font-size:1rem;margin:0}
-.sub{color:var(--mute);margin:0 0 20px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
-input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
-input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px}
-button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
-button:disabled{opacity:.5;cursor:default}
-.field{margin-bottom:12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:520px){.two{grid-template-columns:1fr}}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-.note{color:var(--mute);font-size:.85rem;margin:8px 0 0}
-#status{margin:12px 0 0;color:var(--mute);font-size:.9rem}
-#status.err{color:#b3261e}
-@media (prefers-color-scheme:dark){#status.err{color:#ff8a80}}
-.prog{height:6px;background:var(--bar);border-radius:3px;overflow:hidden;margin-top:10px}
-.prog>div{height:100%;width:0;background:var(--accent);transition:width .2s}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-details{border-top:1px solid var(--line);padding:8px 0}
-summary{cursor:pointer;font-weight:600}
-.meta{color:var(--mute);font-size:.8rem;font-weight:400}
-.meta a{color:var(--accent)}
-.txt{white-space:pre-wrap;font:1rem/1.7 Georgia,"Times New Roman",serif;max-width:70ch;margin:10px 0 4px}
-[hidden]{display:none!important}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-@media (max-width:520px){.three{grid-template-columns:1fr}}
-.chk{display:flex;flex-wrap:wrap;gap:6px 16px}
-.chk label,.frow{display:flex;align-items:flex-start;gap:8px;font-weight:400;font-size:.9rem;margin:0}
-.chk input,.frow input{width:auto;margin-top:3px;flex:none}
-.flist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:10px;background:var(--bg)}
-.frow{font-size:.8rem;padding:4px 0;word-break:break-all}
-.frow small{color:var(--mute)}
+  :root{--bg:#0b0b10;--card:#15151d;--line:#2a2a38;--txt:#f2f2f7;--mut:#9a9ab0;--acc:#7c5cff;--ok:#2ecc8f;--err:#ff5c7a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:560px}
+  h1{font-size:20px;margin:8px 0 2px}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:28px 12px;text-align:center;cursor:pointer;color:var(--mut)}
+  .drop.on{border-color:var(--acc);color:var(--txt)}
+  .drop b{color:var(--txt);display:block;margin-bottom:4px;word-break:break-all}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+  select,input[type=number]{width:100%;background:#0f0f16;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+  button{width:100%;border:0;border-radius:10px;padding:14px;font-size:15px;font-weight:600;background:var(--acc);color:#fff;cursor:pointer}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .cmd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:#c9c9ff;background:#0f0f16;border:1px solid var(--line);border-radius:8px;padding:10px;word-break:break-all;margin-top:12px}
+  .bar{height:10px;background:#0f0f16;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+  .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+  .st{font-size:13px;color:var(--mut)}
+  .log{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--mut);max-height:120px;overflow:auto;white-space:pre-wrap;margin-top:8px}
+  video{width:100%;border-radius:10px;background:#000;margin-bottom:10px}
+  .stats{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px}
+  .ok{color:var(--ok)} .err{color:var(--err)}
+  a.dl{display:block;text-align:center;text-decoration:none;border-radius:10px;padding:14px;font-weight:600;background:var(--ok);color:#06140e}
+  .hide{display:none}
+  .foot{text-align:center;color:var(--mut);font-size:11px;margin:16px 0 8px}
 </style>
 </head>
 <body>
-<main>
-  <h1>Pengambil Semua Artikel</h1>
-  <p class="sub">Kumpulkan seluruh artikel dari satu blog, lalu unduh sebagai satu file teks.</p>
+<div class="wrap">
+  <h1>Kompres Video</h1>
+  <div class="sub">Diproses lokal di browser (ffmpeg.wasm). Video tidak diunggah ke server.</div>
 
-  <div class="panel">
-    <div class="field">
-      <label for="site">Alamat situs</label>
-      <input type="text" id="site" inputmode="url" placeholder="https://namablog.blogspot.com" value="https://oxis.org/downloads/" autocomplete="off" spellcheck="false">
+  <div class="card">
+    <div class="drop" id="drop">
+      <b id="fname">Pilih atau seret video ke sini</b>
+      <span id="fsize">MP4, MOV, WebM, MKV</span>
     </div>
-    <div class="two">
-      <div class="field">
-        <label for="method">Metode</label>
-        <select id="method">
-          <option value="auto">Otomatis (coba berurutan)</option>
-          <option value="blogger">Feed Blogger</option>
-          <option value="wp">API WordPress</option>
-          <option value="sitemap">Sitemap</option>
+    <input type="file" id="file" accept="video/*" class="hide">
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>Resolusi (lebar×tinggi)</label>
+        <select id="res">
+          <option value="720:720" selected>720 × 720</option>
+          <option value="1080:1080">1080 × 1080</option>
+          <option value="720:1280">720 × 1280 (9:16)</option>
+          <option value="1080:1920">1080 × 1920 (9:16)</option>
+          <option value="1280:720">1280 × 720 (16:9)</option>
         </select>
       </div>
-      <div class="field">
-        <label for="max">Maksimal artikel</label>
-        <input type="number" id="max" value="200" min="1" max="5000">
+      <div>
+        <label>CRF (kualitas, 18–35)</label>
+        <input type="number" id="crf" value="28" min="18" max="35">
       </div>
     </div>
-    <div class="field">
-      <label for="proxy">Proxy CORS (opsional)</label>
-      <input type="text" id="proxy" placeholder="https://contoh-proxy/?url={url}" autocomplete="off" spellcheck="false">
-      <p class="note">Isi jika browser menolak akses langsung. Di Vercel, <code>/api/proxy?url={url}</code> memakai fungsi proxy milikmu sendiri (folder api). Kosongkan untuk akses langsung.</p>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <label>Preset</label>
+        <select id="preset">
+          <option>ultrafast</option><option>veryfast</option><option>fast</option>
+          <option>medium</option><option value="slow" selected>slow</option>
+        </select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <div class="chk" style="margin-top:10px"><input type="checkbox" id="mute" checked><span>Hapus audio (-an)</span></div>
+      </div>
     </div>
-    <div class="btns">
-      <button type="button" class="primary" id="go">Mulai ambil</button>
-      <button type="button" id="stop" disabled>Hentikan</button>
-    </div>
-    <div class="prog" aria-hidden="true"><div id="pb"></div></div>
-    <p id="status" role="status"></p>
+    <div class="cmd" id="cmd"></div>
   </div>
 
-  <div class="panel" id="filePanel">
-    <h2>Unduh semua file dari situs</h2>
-    <p class="note" style="margin:4px 0 12px">Menelusuri halaman situs pada kolom "Alamat situs" di atas, mengumpulkan tautan file, lalu mengunduhnya sebagai ZIP.</p>
-    <div class="field">
-      <label>Jenis file</label>
-      <div class="chk">
-        <label><input type="checkbox" data-cat="doc" checked> Dokumen (pdf, doc, xls, ppt, txt...)</label>
-        <label><input type="checkbox" data-cat="img" checked> Gambar</label>
-        <label><input type="checkbox" data-cat="arc" checked> Arsip (zip, rar, 7z...)</label>
-        <label><input type="checkbox" data-cat="med" checked> Audio &amp; video</label>
-        <label><input type="checkbox" data-cat="cod"> Kode, data &amp; font (js, css, json, xml...)</label>
-        <label><input type="checkbox" data-cat="oth" checked> Ekstensi lain</label>
-      </div>
-    </div>
-    <div class="three">
-      <div class="field"><label for="fpages">Maks halaman ditelusuri</label><input type="number" id="fpages" value="100" min="1" max="2000"></div>
-      <div class="field"><label for="ffiles">Maks file</label><input type="number" id="ffiles" value="500" min="1" max="5000"></div>
-      <div class="field"><label for="fsize">Maks ukuran per file (MB)</label><input type="number" id="fsize" value="50" min="1" max="500"></div>
-    </div>
-    <div class="field"><div class="chk"><label><input type="checkbox" id="fdir" checked> Batasi ke folder pada alamat di atas (mis. hanya /downloads/)</label><label><input type="checkbox" id="fsubs"> Sertakan subdomain dan domain turunan</label></div></div>
-    <div class="btns">
-      <button type="button" class="primary" id="fFind">Cari file</button>
-      <button type="button" id="fStop" disabled>Hentikan</button>
-    </div>
-    <div class="prog" aria-hidden="true"><div id="fpb"></div></div>
-    <p id="fstatus" role="status" style="margin:12px 0 0;color:var(--mute);font-size:.9rem"></p>
-    <div id="fRes" hidden style="margin-top:12px">
-      <h2 id="fSummary" style="margin-bottom:10px"></h2>
-      <div class="btns">
-        <button type="button" class="primary" id="fZip">Unduh ZIP</button>
-        <button type="button" id="fEach">Unduh satu per satu</button>
-        <button type="button" id="fCopy">Salin tautan</button>
-        <button type="button" id="fAll">Pilih semua</button>
-        <button type="button" id="fNone">Kosongkan</button>
-      </div>
-      <p class="note">Browser hanya bisa membaca file dari situs lain jika situs itu mengizinkan (CORS). Kalau banyak yang gagal, isi Proxy CORS di atas. ZIP dipecah otomatis tiap sekitar 250 MB.</p>
-      <div class="flist" id="fList"></div>
-    </div>
+  <button id="go" disabled>Kompres</button>
+
+  <div class="card hide" id="prog" style="margin-top:12px">
+    <div class="st" id="st">Memuat ffmpeg…</div>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="log" id="log"></div>
   </div>
 
-  <div class="panel" id="resPanel" hidden>
-    <div class="bar">
-      <h2 id="summary"></h2>
-      <div class="btns">
-        <button type="button" id="dlTxt">Unduh .txt</button>
-        <button type="button" id="dlMd">Unduh .md</button>
-        <button type="button" id="dlJson">Unduh .json</button>
-      </div>
-    </div>
-    <div class="btns" style="margin-bottom:10px">
-      <select id="fmt" aria-label="Format" style="width:auto"><option value="md">.md</option><option value="txt">.txt</option><option value="json">.json</option></select>
-      <button type="button" id="cpAll">Salin semua</button>
-      <button type="button" id="cpParts">Salin per bagian</button>
-      <button type="button" id="shAll" hidden>Bagikan file</button>
-      <button type="button" id="shText">Tampilkan teks</button>
-    </div>
-    <div id="parts" hidden style="margin-bottom:10px">
-      <p class="note" id="partsNote" style="margin:0 0 8px"></p>
-      <div class="btns" id="partsBtns"></div>
-    </div>
-    <textarea id="raw" hidden readonly aria-label="Teks hasil" style="width:100%;min-height:220px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:.85rem/1.5 ui-monospace,Menlo,Consolas,monospace;margin-bottom:10px"></textarea>
-    <p class="note" style="margin:0 0 6px">Kalau tombol unduh tidak bekerja (misalnya di editor HTML di HP), pakai Salin semua, Bagikan file, atau Tampilkan teks.</p>
-    <div id="list"></div>
+  <div class="card hide" id="out" style="margin-top:12px">
+    <video id="pv" controls playsinline></video>
+    <div class="stats"><span id="s1"></span><span id="s2" class="ok"></span></div>
+    <a class="dl" id="dl" download="out.mp4">Unduh out.mp4</a>
   </div>
-</main>
 
+  <div class="foot">R•CODE — IMAGINATION · RE•IMAGINE</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
 <script>
-(function(){
-  var $=function(i){return document.getElementById(i)};
-  var BLOCK=/^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE|PRE|TR|SECTION|ARTICLE|TABLE|FIGURE|FIGCAPTION|HR)$/;
-  var JUNK='script,style,noscript,nav,footer,header,aside,form,iframe,svg,button,select,.post-footer,.comments,#comments,.sharing,.share-buttons,.related-posts,.widget,.sidebar,.blog-pager';
-  var CANDS=['.post-body','.entry-content','.post-content','.article-body','[itemprop=articleBody]','article','main','#content'];
-  var items=[],stopped=false,running=false;
-  if(/^https?:$/.test(location.protocol)&&!$('proxy').value)$('proxy').value='/api/proxy?url={url}';
+const $ = id => document.getElementById(id);
+const BASE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+const WORKER = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js';
+let ffmpeg = null, file = null, outUrl = null;
 
-  function status(m,err){var s=$('status');s.textContent=m;s.className=err?'err':''}
-  function progress(f){$('pb').style.width=Math.max(0,Math.min(1,f))*100+'%'}
-  function wrap(u){
-    var p=$('proxy').value.trim();
-    if(!p)return u;
-    return p.indexOf('{url}')>-1?p.replace('{url}',encodeURIComponent(u)):p+encodeURIComponent(u);
-  }
-  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-  function limit(){return Math.max(1,Math.min(5000,parseInt($('max').value,10)||200))}
+const fmt = b => b > 1048576 ? (b/1048576).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
 
-  function toText(node){
-    var out='';
-    (function walk(n){
-      if(n.nodeType===3){out+=n.nodeValue.replace(/\s+/g,' ');return}
-      if(n.nodeType!==1)return;
-      if(n.tagName==='BR'){out+='\n';return}
-      var b=BLOCK.test(n.tagName);
-      if(b)out+='\n\n';
-      Array.prototype.forEach.call(n.childNodes,walk);
-      if(b)out+='\n\n';
-    })(node);
-    return out.replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-  }
-  function htmlToText(html){
-    var d=new DOMParser().parseFromString(html||'','text/html');
-    Array.prototype.forEach.call(d.querySelectorAll('script,style,noscript'),function(e){e.remove()});
-    return toText(d.body);
-  }
-  function plain(html){return new DOMParser().parseFromString(html||'','text/html').body.textContent.replace(/\s+/g,' ').trim()}
+function args(ext){
+  const a = ['-i','in.'+ext,'-vf','scale='+$('res').value,'-c:v','libx264','-crf',String($('crf').value),'-preset',$('preset').value];
+  if ($('mute').checked) a.push('-an');
+  a.push('-movflags','+faststart','out.mp4');
+  return a;
+}
+function showCmd(){ $('cmd').textContent = 'ffmpeg ' + args('mp4').join(' '); }
+['res','crf','preset','mute'].forEach(i => $(i).addEventListener('input', showCmd));
+showCmd();
 
-  function extractPage(html){
-    var doc=new DOMParser().parseFromString(html,'text/html');
-    var t=(doc.querySelector('h1.post-title,h3.post-title,h1.entry-title,h1')||doc.querySelector('title')||{}).textContent||'';
-    Array.prototype.forEach.call(doc.querySelectorAll(JUNK),function(e){e.remove()});
-    var best=null,i;
-    for(i=0;i<CANDS.length;i++){var el=doc.querySelector(CANDS[i]);if(el&&el.textContent.trim().length>200){best=el;break}}
-    if(!best){
-      var max=0;
-      Array.prototype.forEach.call(doc.querySelectorAll('div,section,td'),function(el){
-        var len=0;Array.prototype.forEach.call(el.children,function(c){if(c.tagName==='P')len+=c.textContent.length});
-        if(len>max){max=len;best=el}
-      });
-    }
-    return{title:t.replace(/\s+/g,' ').trim(),text:toText(best||doc.body)};
-  }
+function setFile(f){
+  if(!f) return;
+  file = f;
+  $('fname').textContent = f.name;
+  $('fsize').textContent = fmt(f.size);
+  $('go').disabled = false;
+}
+$('drop').onclick = () => $('file').click();
+$('file').onchange = e => setFile(e.target.files[0]);
+['dragover','dragenter'].forEach(ev => $('drop').addEventListener(ev, e => {e.preventDefault();$('drop').classList.add('on')}));
+['dragleave','drop'].forEach(ev => $('drop').addEventListener(ev, e => {e.preventDefault();$('drop').classList.remove('on')}));
+$('drop').addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
 
-  async function getText(u){
-    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
-    var r=await fetch(wrap(u));
-    if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e}
-    return r.text();
-  }
-
-  function jsonp(url){
-    return new Promise(function(res,rej){
-      var cb='_bl'+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement('script');
-      function done(){clearTimeout(t);delete window[cb];sc.remove()}
-      var t=setTimeout(function(){done();rej(new Error('waktu habis'))},25000);
-      window[cb]=function(d){done();res(d)};
-      sc.onerror=function(){done();rej(new Error('Failed to load feed'))};
-      sc.src=url+'&alt=json-in-script&callback='+cb;
-      document.head.appendChild(sc);
-    });
-  }
-
-  /* --- Metode 1: feed Blogger --- */
-  async function viaBlogger(origin,max){
-    var start=1,out=[];
-    while(!stopped&&out.length<max){
-      var fu=origin+'/feeds/posts/default?max-results=150&start-index='+start,d;
-      try{d=JSON.parse(await getText(fu+'&alt=json'))}catch(e){d=await jsonp(fu)}
-      var es=(d.feed&&d.feed.entry)||[];
-      if(!es.length)break;
-      var total=parseInt(d.feed.openSearch$totalResults&&d.feed.openSearch$totalResults.$t,10)||0;
-      es.forEach(function(e){
-        if(out.length>=max)return;
-        var link=(e.link||[]).filter(function(l){return l.rel==='alternate'})[0];
-        out.push({title:e.title.$t,url:link?link.href:'',date:e.published?e.published.$t.slice(0,10):'',
-          text:htmlToText(e.content?e.content.$t:(e.summary?e.summary.$t:''))});
-      });
-      start+=es.length;
-      status('Feed Blogger: '+out.length+(total?' dari '+total:'')+' artikel...');
-      progress(total?out.length/Math.min(total,max):0.5);
-      if(total&&start>total)break;
-    }
-    return out;
-  }
-
-  /* --- Metode 2: API WordPress --- */
-  async function viaWP(origin,max){
-    var out=[],p=1;
-    while(!stopped&&out.length<max){
-      var arr;
-      try{arr=JSON.parse(await getText(origin+'/wp-json/wp/v2/posts?per_page=100&page='+p+'&_fields=title,link,date,content'))}
-      catch(e){if(p>1&&e.status===400)break;throw e}
-      if(!arr.length)break;
-      arr.forEach(function(a){
-        if(out.length>=max)return;
-        out.push({title:plain(a.title&&a.title.rendered),url:a.link,date:(a.date||'').slice(0,10),text:htmlToText(a.content&&a.content.rendered)});
-      });
-      status('API WordPress: '+out.length+' artikel...');
-      progress(Math.min(0.9,out.length/max));
-      p++;
-    }
-    return out;
-  }
-
-  /* --- Metode 3: sitemap + ambil tiap halaman --- */
-  async function locs(u){
-    var x=new DOMParser().parseFromString(await getText(u),'text/xml');
-    var isIndex=!!x.querySelector('sitemapindex');
-    var l=Array.prototype.map.call(x.querySelectorAll('loc'),function(n){return n.textContent.trim()});
-    return{isIndex:isIndex,list:l};
-  }
-  async function viaSitemap(origin,max){
-    var top=await locs(origin+'/sitemap.xml'),urls=[];
-    if(top.isIndex){
-      var subs=top.list.slice(0,30);
-      for(var i=0;i<subs.length&&!stopped&&urls.length<max;i++){
-        status('Membaca sitemap '+(i+1)+' dari '+subs.length+'...');
-        try{urls=urls.concat((await locs(subs[i])).list)}catch(e){}
-      }
-    }else urls=top.list;
-    urls=urls.filter(function(u,i){return urls.indexOf(u)===i&&!/\.(jpe?g|png|gif|webp|pdf|xml)(\?|$)/i.test(u)}).slice(0,max);
-    if(!urls.length)return[];
-    var out=[],next=0,done=0;
-    async function worker(){
-      while(!stopped){
-        var i=next++;if(i>=urls.length)return;
-        try{
-          var r=extractPage(await getText(urls[i]));
-          if(r.text.length>100)out.push({title:r.title,url:urls[i],date:'',text:r.text});
-        }catch(e){}
-        done++;
-        status('Mengambil halaman '+done+' dari '+urls.length+'...');
-        progress(done/urls.length);
-        await sleep(300);
-      }
-    }
-    await Promise.all([worker(),worker(),worker()]);
-    return out;
-  }
-
-  var METHODS={blogger:viaBlogger,wp:viaWP,sitemap:viaSitemap};
-  var NAMES={blogger:'feed Blogger',wp:'API WordPress',sitemap:'sitemap'};
-
-  async function run(){
-    if(running)return;
-    var site=$('site').value.trim();
-    if(!/^https?:\/\//i.test(site)){status('Alamat situs harus diawali http:// atau https://',true);return}
-    var origin;
-    try{origin=new URL(site).origin}catch(e){status('Alamat situs tidak valid.',true);return}
-    if(location.protocol==='https:'&&origin.indexOf('http://')===0)origin='https://'+origin.slice(7);
-    running=true;stopped=false;items=[];
-    $('go').disabled=true;$('stop').disabled=false;$('resPanel').hidden=true;progress(0);
-    var m=$('method').value,order=m==='auto'?['blogger','wp','sitemap']:[m],used='',errs=[];
-    for(var i=0;i<order.length&&!stopped;i++){
-      try{
-        var r=await METHODS[order[i]](origin,limit());
-        if(r.length){items=r;used=order[i];break}
-        errs.push(NAMES[order[i]]+': tidak ada hasil');
-      }catch(e){errs.push(NAMES[order[i]]+': '+e.message)}
-    }
-    running=false;$('go').disabled=false;$('stop').disabled=true;
-    if(!items.length){
-      status('Tidak ada artikel yang berhasil diambil ('+errs.join('; ')+'). Jika ada tulisan "Failed to fetch", browser menolak akses lintas situs: isi proxy CORS.',true);
-      return;
-    }
-    progress(1);
-    status((stopped?'Dihentikan. ':'Selesai. ')+items.length+' artikel diambil lewat '+NAMES[used]+'.');
-    render();
-  }
-
-  function render(){
-    var words=items.reduce(function(n,a){return n+a.text.split(/\s+/).length},0);
-    $('summary').textContent=items.length+' artikel, '+words.toLocaleString('id-ID')+' kata';
-    var list=$('list');list.textContent='';
-    items.forEach(function(a){
-      var d=document.createElement('details'),s=document.createElement('summary'),meta=document.createElement('div');
-      s.textContent=a.title||'(tanpa judul)';
-      meta.className='meta';
-      meta.textContent=a.date?a.date+' ':'';
-      if(/^https?:/i.test(a.url)){var l=document.createElement('a');l.href=a.url;l.target='_blank';l.rel='noopener noreferrer';l.textContent='buka asli';meta.appendChild(l)}
-      s.appendChild(document.createElement('br'));s.appendChild(meta);
-      d.appendChild(s);
-      d.addEventListener('toggle',function(){
-        if(d.open&&!d.querySelector('.txt')){var t=document.createElement('div');t.className='txt';t.textContent=a.text;d.appendChild(t)}
-      });
-      list.appendChild(d);
-    });
-    $('resPanel').hidden=false;
-  }
-
-  function save(name,type,data){
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));
-    a.download=name;document.body.appendChild(a);a.click();a.remove();
-  }
-  var host=function(){try{return new URL($('site').value.trim()).hostname}catch(e){return'situs'}};
-
-  $('go').onclick=run;
-  $('stop').onclick=function(){stopped=true;status('Menghentikan...')};
-  var PART=200000;
-  var SEP={md:'\n\n---\n\n',txt:'\n\n==========\n\n'};
-  function fmtItem(f,a){
-    if(f==='md'){
-      var t='# '+(a.title||'(tanpa judul)').replace(/\s+/g,' ')+'\n\n',m=[];
-      if(a.date)m.push('Tanggal: '+a.date);
-      if(a.url)m.push('Sumber: '+a.url);
-      if(m.length)t+=m.join('  \n')+'\n\n';
-      return t+a.text;
-    }
-    return a.title+'\n'+a.url+(a.date?'\n'+a.date:'')+'\n\n'+a.text;
-  }
-  function joinItems(f,list){return f==='json'?JSON.stringify(list,null,2):list.map(function(a){return fmtItem(f,a)}).join(SEP[f])}
-  function build(f){
-    var h=host(),meta={md:['.md','text/markdown'],txt:['.txt','text/plain'],json:['.json','application/json']}[f];
-    return{name:h+'-artikel'+meta[0],type:meta[1],data:joinItems(f,items)};
-  }
-  function splitParts(f){
-    var out=[],cur=[],len=0;
-    items.forEach(function(a){
-      var l=(f==='json'?JSON.stringify(a):fmtItem(f,a)).length+10;
-      if(cur.length&&len+l>PART){out.push(cur);cur=[];len=0}
-      cur.push(a);len+=l;
-    });
-    if(cur.length)out.push(cur);
-    return out.map(function(g){return joinItems(f,g)});
-  }
-  [['dlTxt','txt'],['dlMd','md'],['dlJson','json']].forEach(function(x){
-    $(x[0]).onclick=function(){var b=build(x[1]);save(b.name,b.type,b.data)};
+async function loadFF(){
+  if (ffmpeg) return;
+  const { FFmpeg } = FFmpegWASM;
+  const { toBlobURL } = FFmpegUtil;
+  ffmpeg = new FFmpeg();
+  ffmpeg.on('log', ({message}) => { const l=$('log'); l.textContent += message+'\n'; l.scrollTop = l.scrollHeight; });
+  ffmpeg.on('progress', ({progress}) => {
+    const p = Math.max(0, Math.min(1, progress));
+    $('pb').style.width = (p*100).toFixed(1)+'%';
+    $('st').textContent = 'Mengompres… ' + (p*100).toFixed(0) + '%';
   });
+  await ffmpeg.load({
+    coreURL: await toBlobURL(BASE+'/ffmpeg-core.js','text/javascript'),
+    wasmURL: await toBlobURL(BASE+'/ffmpeg-core.wasm','application/wasm'),
+    classWorkerURL: await toBlobURL(WORKER,'text/javascript')
+  });
+}
 
-  var raw=$('raw');
-  function showRaw(t){raw.hidden=false;raw.value=t;raw.scrollTop=0;raw.select()}
-  $('shText').onclick=function(){showRaw(build($('fmt').value).data)};
-  function copyText(t,ok,fail){
-    function fb(){
-      showRaw(t);
-      var d=false;try{d=document.execCommand('copy')}catch(e){}
-      d?ok():fail();
-    }
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
-  }
-  function showParts(why){
-    var ps=splitParts($('fmt').value),box=$('partsBtns');
-    box.textContent='';
-    $('partsNote').textContent=why+' Salin satu per satu, lalu tempel berurutan di aplikasi catatan. Kalau salah satu gagal, teksnya muncul di kotak: tekan lama dan salin manual.';
-    ps.forEach(function(t,k){
-      var b=document.createElement('button');
-      b.type='button';
-      var label='Bagian '+(k+1)+' dari '+ps.length+' ('+Math.round(t.length/1000)+' rb karakter)';
-      b.textContent=label;
-      b.onclick=function(){
-        copyText(t,function(){b.textContent='✓ '+label},function(){b.textContent='Salin manual: '+label});
-      };
-      box.appendChild(b);
-    });
-    $('parts').hidden=false;
-  }
-  $('cpParts').onclick=function(){showParts('Hasil dibagi supaya muat di clipboard.')};
-  $('fmt').onchange=function(){$('parts').hidden=true};
-  $('cpAll').onclick=function(){
-    var b=$('cpAll'),t=build($('fmt').value).data;
-    if(t.length>300000){showParts('Hasil terlalu besar untuk sekali salin (batas clipboard Android).');return}
-    copyText(t,function(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin semua'},1800)},
-      function(){b.textContent='Salin manual dari kotak';setTimeout(function(){b.textContent='Salin semua'},3000)});
-  };
+$('go').onclick = async () => {
+  if(!file) return;
+  $('go').disabled = true;
+  $('out').classList.add('hide');
+  $('prog').classList.remove('hide');
+  $('log').textContent = '';
+  $('pb').style.width = '0';
   try{
-    if(navigator.canShare&&typeof File==='function'&&navigator.canShare({files:[new File(['a'],'a.txt',{type:'text/plain'})]}))$('shAll').hidden=false;
-  }catch(e){}
-  $('shAll').onclick=function(){
-    var b=build($('fmt').value);
-    navigator.share({files:[new File([b.data],b.name,{type:b.type})]}).catch(function(e){
-      if(e&&e.name!=='AbortError')showRaw(b.data);
-    });
-  };
-
-  /* ===== Unduh semua file dari situs ===== */
-  var CATS={
-    doc:['pdf','doc','docx','xls','xlsx','ppt','pptx','odt','ods','odp','rtf','txt','csv','epub','md','tex'],
-    img:['jpg','jpeg','png','gif','webp','svg','bmp','ico','avif','tif','tiff'],
-    arc:['zip','rar','7z','tar','gz','tgz','bz2','xz','iso','dmg','exe','msi','apk'],
-    med:['mp3','wav','ogg','m4a','flac','mp4','webm','mov','avi','mkv','m4v'],
-    cod:['json','xml','js','css','map','woff','woff2','ttf','otf','sql','yaml','yml']
-  };
-  var CATNAME={doc:'dokumen',img:'gambar',arc:'arsip',med:'media',cod:'kode/data',oth:'lainnya'};
-  var PAGEEXT=['html','htm','php','asp','aspx','jsp','shtml','xhtml','cgi',''];
-  var ZIPMAX=250*1048576;
-  var files=[],fStopped=false,fBusy=false;
-
-  function fstatus(m,err){var s=$('fstatus');s.textContent=m;s.style.color=err?'#b3261e':'var(--mute)'}
-  function fprog(f){$('fpb').style.width=Math.max(0,Math.min(1,f))*100+'%'}
-  function fbusy(b){fBusy=b;['fFind','fZip','fEach'].forEach(function(i){$(i).disabled=b});$('fStop').disabled=!b}
-
-  function catOf(ext){
-    if(PAGEEXT.indexOf(ext)>-1)return'page';
-    for(var k in CATS)if(CATS[k].indexOf(ext)>-1)return k;
-    return'oth';
+    $('st').textContent = 'Memuat ffmpeg (sekali saja, ±30 MB)…';
+    await loadFF();
+    const ext = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g,'') || 'mp4';
+    $('st').textContent = 'Membaca file…';
+    await ffmpeg.writeFile('in.'+ext, await FFmpegUtil.fetchFile(file));
+    $('st').textContent = 'Mengompres… 0%';
+    const code = await ffmpeg.exec(args(ext));
+    if (code !== 0) throw new Error('ffmpeg exit code ' + code);
+    const data = await ffmpeg.readFile('out.mp4');
+    const blob = new Blob([data.buffer], {type:'video/mp4'});
+    if (outUrl) URL.revokeObjectURL(outUrl);
+    outUrl = URL.createObjectURL(blob);
+    $('pv').src = outUrl;
+    $('dl').href = outUrl;
+    const base = file.name.replace(/\.[^.]+$/,'');
+    $('dl').download = base + '-compressed.mp4';
+    $('dl').textContent = 'Unduh ' + base + '-compressed.mp4';
+    $('s1').textContent = fmt(file.size) + ' → ' + fmt(blob.size);
+    $('s2').textContent = 'Hemat ' + Math.max(0,(1 - blob.size/file.size)*100).toFixed(0) + '%';
+    $('pb').style.width = '100%';
+    $('st').innerHTML = '<span class="ok">Selesai.</span>';
+    $('out').classList.remove('hide');
+    try{ await ffmpeg.deleteFile('in.'+ext); await ffmpeg.deleteFile('out.mp4'); }catch(e){}
+  }catch(e){
+    $('st').innerHTML = '<span class="err">Gagal: ' + (e.message||e) + '</span>';
   }
-  function wanted(){
-    var w={};
-    Array.prototype.forEach.call(document.querySelectorAll('#filePanel [data-cat]'),function(c){if(c.checked)w[c.getAttribute('data-cat')]=1});
-    return w;
-  }
-  function safePath(u){
-    var p=u.pathname;try{p=decodeURIComponent(p)}catch(e){}
-    var segs=p.split('/').map(function(x){return x.replace(/[\\:*?"<>|\x00-\x1f]/g,'_').trim()}).filter(function(x){return x&&x!=='.'&&x!=='..'});
-    return u.hostname+'/'+segs.join('/');
-  }
-
-  async function getPage(u){
-    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
-    var w=wrap(u),r=await fetch(w);
-    if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e}
-    return{text:await r.text(),url:r.headers.get('x-final-url')||(w===u?r.url:u)};
-  }
-
-  async function crawlFiles(startUrl,prefix,restrict,maxPages,maxFiles,subs){
-    var origin=new URL(startUrl).origin;
-    var base=new URL(origin).hostname.replace(/^www\./,''),want=wanted();
-    var queue=[],seen={},found={},list=[],pages=0,active=0,okPages=0,firstErr='';
-    function hostOk(h){h=h.replace(/^www\./,'');return h===base||(subs&&h.slice(-base.length-1)==='.'+base)}
-    function add(raw,from){
-      if(!raw)return;
-      raw=raw.trim();
-      if(/^(javascript|mailto|tel|data|blob|#)/i.test(raw))return;
-      var u;try{u=new URL(raw,from)}catch(e){return}
-      if(u.protocol!=='http:'&&u.protocol!=='https:')return;
-      if(!hostOk(u.hostname))return;
-      if(restrict&&u.pathname.indexOf(prefix)!==0)return;
-      u.hash='';
-      var href=u.href,m=/\.([a-z0-9]{1,6})$/i.exec(u.pathname),ext=m?m[1].toLowerCase():'',c=catOf(ext);
-      if(c==='page'){
-        if(!seen[href]){seen[href]=1;queue.push(href)}
-      }else if(want[c]&&!found[href]&&list.length<maxFiles){
-        found[href]=1;list.push({url:href,ext:ext,cat:c,path:safePath(u),on:true});
-      }
-    }
-    function scan(html,pageUrl){
-      var doc=new DOMParser().parseFromString(html,'text/html'),b=doc.querySelector('base[href]'),baseUrl=pageUrl;
-      if(b){try{baseUrl=new URL(b.getAttribute('href'),pageUrl).href}catch(e){}}
-      [['a[href]','href'],['link[href]','href'],['img[src]','src'],['img[data-src]','data-src'],['source[src]','src'],
-       ['video[src]','src'],['video[poster]','poster'],['audio[src]','src'],['embed[src]','src'],['object[data]','data'],
-       ['iframe[src]','src'],['script[src]','src']].forEach(function(p){
-        Array.prototype.forEach.call(doc.querySelectorAll(p[0]),function(el){add(el.getAttribute(p[1]),baseUrl)});
-      });
-      Array.prototype.forEach.call(doc.querySelectorAll('img[srcset],source[srcset]'),function(el){
-        el.getAttribute('srcset').split(',').forEach(function(x){add(x.trim().split(/\s+/)[0],baseUrl)});
-      });
-    }
-    var start=startUrl;seen[start]=1;queue.push(start);
-    try{
-      fstatus('Membaca sitemap...');
-      var top=await locs(origin+'/sitemap.xml'),ls=top.list;
-      if(top.isIndex){
-        ls=[];var sm=top.list.slice(0,20);
-        for(var i=0;i<sm.length&&!fStopped;i++){try{ls=ls.concat((await locs(sm[i])).list)}catch(e){}}
-      }
-      ls.forEach(function(x){add(x,start)});
-    }catch(e){}
-    async function worker(){
-      while(!fStopped){
-        if(pages>=maxPages||list.length>=maxFiles)return;
-        var u=queue.shift();
-        if(!u){if(!active)return;await sleep(150);continue}
-        active++;pages++;
-        try{var pg=await getPage(u);scan(pg.text,pg.url);okPages++}catch(e){if(!firstErr)firstErr=e.message}
-        active--;
-        fstatus('Menelusuri halaman '+pages+' (antrean '+queue.length+'), '+list.length+' file ditemukan...');
-        fprog(Math.min(0.95,pages/Math.max(1,Math.min(maxPages,pages+queue.length))));
-        await sleep(250);
-      }
-    }
-    await Promise.all([worker(),worker(),worker()]);
-    if(!okPages)throw new Error(firstErr||'tidak ada halaman yang bisa dibaca');
-    return{list:list,pages:pages};
-  }
-
-  async function getBuf(u,maxB){
-    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
-    var r=await fetch(wrap(u));
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    var cl=parseInt(r.headers.get('content-length'),10);
-    if(cl&&cl>maxB)throw new Error('melebihi batas ukuran');
-    var b=await r.arrayBuffer();
-    if(b.byteLength>maxB)throw new Error('melebihi batas ukuran');
-    return new Uint8Array(b);
-  }
-
-  /* penulis ZIP sederhana (tanpa kompresi), tanpa pustaka luar */
-  var CRC=(function(){var t=[],n,k,c;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-  function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
-  function newZip(){
-    var parts=[],cd=[],off=0,count=0,enc=new TextEncoder(),d=new Date();
-    var dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
-    return{
-      count:function(){return count},
-      size:function(){return off},
-      add:function(name,data){
-        var nb=enc.encode(name),crc=crc32(data),n=data.length,h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
-        h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
-        h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);
-        h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
-        c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
-        c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);
-        c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
-        parts.push(new Uint8Array(h.buffer),nb,data);cd.push(new Uint8Array(c.buffer),nb);
-        off+=30+nb.length+n;count++;
-      },
-      finish:function(){
-        var sz=0,e=new DataView(new ArrayBuffer(22));
-        cd.forEach(function(x){sz+=x.length});
-        e.setUint32(0,0x06054b50,true);e.setUint16(8,count,true);e.setUint16(10,count,true);e.setUint32(12,sz,true);e.setUint32(16,off,true);
-        return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/zip'});
-      }
-    };
-  }
-  function saveBlob(name,blob){
-    var a=document.createElement('a'),u=URL.createObjectURL(blob);
-    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(u)},60000);
-  }
-  function uniq(used,p){
-    if(!used[p]){used[p]=1;return p}
-    var m=/^(.*?)(\.[^./]+)?$/.exec(p),n=2,q;
-    do{q=m[1]+' ('+n+')'+(m[2]||'');n++}while(used[q]);
-    used[q]=1;return q;
-  }
-  function selected(){return files.filter(function(f){return f.on})}
-  function updSel(){
-    var n=selected().length;
-    $('fZip').textContent='Unduh ZIP ('+n+')';
-    $('fZip').disabled=fBusy||!n;$('fEach').disabled=fBusy||!n;
-  }
-  function renderFiles(){
-    var box=$('fList');box.textContent='';
-    files.forEach(function(f){
-      var row=document.createElement('label'),cb=document.createElement('input'),sp=document.createElement('span'),sm=document.createElement('small');
-      row.className='frow';cb.type='checkbox';cb.checked=f.on;
-      cb.onchange=function(){f.on=cb.checked;updSel()};
-      sp.textContent=f.path+' ';sm.textContent='['+CATNAME[f.cat]+']';sp.appendChild(sm);
-      row.appendChild(cb);row.appendChild(sp);box.appendChild(row);
-    });
-    var cnt={};files.forEach(function(f){cnt[f.cat]=(cnt[f.cat]||0)+1});
-    $('fSummary').textContent=files.length+' file ('+Object.keys(cnt).map(function(k){return cnt[k]+' '+CATNAME[k]}).join(', ')+')';
-    $('fRes').hidden=false;updSel();
-  }
-
-  async function findFiles(){
-    if(fBusy)return;
-    var site=$('site').value.trim(),origin;
-    if(!/^https?:\/\//i.test(site)){fstatus('Alamat situs harus diawali http:// atau https://',true);return}
-    try{origin=new URL(site).origin}catch(e){fstatus('Alamat situs tidak valid.',true);return}
-    if(location.protocol==='https:'&&origin.indexOf('http://')===0)origin='https://'+origin.slice(7);
-    var su=new URL(site);su.hash='';su.search='';
-    su.pathname=su.pathname.replace(/[.\u2026]+$/,'');
-    if(!/\.[a-z0-9]{1,6}$/i.test(su.pathname)&&su.pathname.slice(-1)!=='/')su.pathname+='/';
-    var startUrl=origin+su.pathname,prefix=su.pathname.replace(/[^\/]*$/,'')||'/';
-    if(!Object.keys(wanted()).length){fstatus('Pilih minimal satu jenis file.',true);return}
-    var mp=Math.max(1,Math.min(2000,parseInt($('fpages').value,10)||100)),mf=Math.max(1,Math.min(5000,parseInt($('ffiles').value,10)||500));
-    fStopped=false;files=[];$('fRes').hidden=true;fbusy(true);fprog(0);
-    try{
-      var r=await crawlFiles(startUrl,prefix,$('fdir').checked,mp,mf,$('fsubs').checked);
-      files=r.list;
-      fprog(1);
-      if(!files.length){fstatus('Tidak ada file yang cocok ditemukan di '+r.pages+' halaman.',true)}
-      else{fstatus((fStopped?'Dihentikan. ':'Selesai. ')+files.length+' file ditemukan di '+r.pages+' halaman.');renderFiles()}
-    }catch(e){
-      fstatus('Gagal menelusuri situs ('+e.message+'). Jika ada tulisan "Failed to fetch", browser menolak akses lintas situs: isi proxy CORS.',true);
-    }
-    fbusy(false);updSel();
-  }
-
-  async function zipDownload(){
-    var sel=selected();if(!sel.length||fBusy)return;
-    var maxB=Math.max(1,parseFloat($('fsize').value)||50)*1048576,h=host(),zip=newZip(),part=1,ok=0,done=0,fail=[],used={},next=0,saved=0;
-    fStopped=false;fbusy(true);fprog(0);
-    function flush(last){
-      if(!zip.count())return;
-      saveBlob(h+'-file'+((part===1&&last)?'':'-'+part)+'.zip',zip.finish());
-      saved++;part++;zip=newZip();
-    }
-    async function worker(){
-      while(!fStopped){
-        var i=next++;if(i>=sel.length)return;
-        var f=sel[i];
-        try{
-          var data=await getBuf(f.url,maxB);
-          if(zip.size()+data.length>ZIPMAX&&zip.count()){flush(false);await sleep(400)}
-          zip.add(uniq(used,f.path),data);ok++;
-        }catch(e){fail.push({f:f,why:e.message})}
-        done++;await sleep(150);
-        fstatus('Mengunduh '+done+' dari '+sel.length+' ('+ok+' berhasil, '+fail.length+' gagal)...');
-        fprog(done/sel.length);
-      }
-    }
-    await Promise.all([worker(),worker(),worker()]);
-    flush(true);
-    fbusy(false);updSel();
-    var msg=(fStopped?'Dihentikan. ':'Selesai. ')+ok+' file berhasil'+(fail.length?', '+fail.length+' gagal':'')+(saved?' ('+saved+' ZIP disimpan).':'.');
-    if(fail.length){
-      msg+=' Gagal umumnya karena situs menolak akses lintas situs (CORS): isi Proxy CORS, atau pakai "Unduh satu per satu". Contoh: '+fail[0].f.path+' ('+fail[0].why+').';
-      files.forEach(function(f){f.on=false});fail.forEach(function(x){x.f.on=true});renderFiles();
-      msg+=' Daftar sudah dibatasi ke file yang gagal.';
-    }
-    fstatus(msg,!ok);
-  }
-
-  async function eachDownload(){
-    var sel=selected();if(!sel.length||fBusy)return;
-    var maxB=Math.max(1,parseFloat($('fsize').value)||50)*1048576,ok=0,opened=0;
-    fStopped=false;fbusy(true);fprog(0);
-    for(var i=0;i<sel.length&&!fStopped;i++){
-      var f=sel[i],name=f.path.split('/').pop()||'file';
-      fstatus('Mengunduh '+(i+1)+' dari '+sel.length+': '+name);fprog((i+1)/sel.length);
-      try{saveBlob(name,new Blob([await getBuf(f.url,maxB)]));ok++}
-      catch(e){
-        var a=document.createElement('a');a.href=f.url;a.download=name;a.target='_blank';a.rel='noopener noreferrer';
-        document.body.appendChild(a);a.click();a.remove();opened++;
-      }
-      await sleep(500);
-    }
-    fbusy(false);updSel();
-    fstatus((fStopped?'Dihentikan. ':'Selesai. ')+ok+' file diunduh langsung'+(opened?', '+opened+' dibuka lewat tautan asli (situs menolak akses langsung). Jika pop-up diblokir, izinkan pop-up untuk halaman ini.':'.'));
-  }
-
-  $('fFind').onclick=findFiles;
-  $('fStop').onclick=function(){fStopped=true;fstatus('Menghentikan...')};
-  $('fZip').onclick=zipDownload;
-  $('fEach').onclick=eachDownload;
-  $('fAll').onclick=function(){files.forEach(function(f){f.on=true});renderFiles()};
-  $('fNone').onclick=function(){files.forEach(function(f){f.on=false});renderFiles()};
-  $('fCopy').onclick=function(){
-    var b=$('fCopy'),t=selected().map(function(f){return f.url}).join('\n');
-    copyText(t,function(){b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin tautan'},1800)},
-      function(){b.textContent='Salin manual dari kotak';setTimeout(function(){b.textContent='Salin tautan'},3000)});
-  };
-})();
+  $('go').disabled = false;
+};
 </script>
 </body>
 </html>
