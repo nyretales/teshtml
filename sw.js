@@ -1,4 +1,4 @@
-const CACHE='veqto-v3';
+const CACHE='veqto-v4';
 const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 const CDN=['cdn.jsdelivr.net','esm.sh','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
