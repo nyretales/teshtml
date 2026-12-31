@@ -1,7 +1,7 @@
 {
   "name": "VEQTO — Vektor & DTF Studio",
   "short_name": "VEQTO",
-  "description": "Satu gambar jadi vektor atau siap cetak DTF halftone",
+  "description": "Satu gambar jadi vektor atau siap cetak DTF halftone hingga 8K",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
