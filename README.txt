@@ -22,6 +22,6 @@ Resolusi:
 - Di atas 36MP proses berat di hape, ada peringatan tapi tetap bisa jalan.
 
 Catatan:
-- Butuh internet saat pertama dibuka: font dan mesin VTracer dimuat dari CDN.
+- Butuh internet saat pertama dibuka: font dan mesin VTracer diunduh dari CDN lalu disimpan untuk offline.
 - Indikator titik kanan atas: hijau cerah = VTracer aktif, abu-abu = mesin lokal cadangan.
 - Upload gambar sekali, pilih tujuan: Siap Cetak DTF, Jadi Vektor, atau Vektor lalu DTF.
